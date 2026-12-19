@@ -1,0 +1,1687 @@
+/* ==========================================================================
+   RUMAH KAIN PALEMBANG — MODE 2: LEMARI PAJANGAN BUTIK & MEJA BUTIK MALAM
+   Bodi lemari · Jendela kaca drum 3-slot · Panel kontrol · Baki 2×3 · Counter
+   ========================================================================== */
+
+.cabinet-zone {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cabinet-machine-layer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   1. BODI LEMARI PAJANGAN
+   -------------------------------------------------------------------------- */
+.rk-cabinet-body {
+    position: relative;
+    width: min(960px, 100%);
+    border-radius: var(--radius-cabinet);
+    padding: 18px 22px 14px;
+    border: 2px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.85), 0 18px 34px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 225, 170, 0.25), inset 0 0 0 5px rgba(13, 20, 36, 0.55),
+        inset 0 0 0 6px rgba(212, 175, 55, 0.2);
+    background-color: var(--rk-maroon-800);
+    background-image: radial-gradient(120% 100% at 18% 0%, rgba(255, 190, 130, 0.2), transparent 46%),
+        radial-gradient(80% 60% at 90% 100%, rgba(13, 20, 36, 0.65), transparent 70%),
+        linear-gradient(160deg, #6a1430 0%, #4a0c1e 48%, #2c0714 100%);
+    color: var(--rk-linen-50);
+    overflow: hidden;
+}
+
+.cabinet-rivet {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--rk-brass-light), var(--rk-gold-500) 45%, var(--rk-brass-dark) 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+    z-index: 5;
+}
+
+.cabinet-rivet::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 50%;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: rgba(60, 40, 10, 0.6);
+    transform: rotate(-38deg);
+    border-radius: 999px;
+}
+
+.cabinet-rivet--tl { top: 10px; left: 10px; }
+.cabinet-rivet--tr { top: 10px; right: 10px; }
+.cabinet-rivet--bl { bottom: 10px; left: 10px; }
+.cabinet-rivet--br { bottom: 10px; right: 10px; }
+
+.cabinet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.cabinet-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.cabinet-brand-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--rk-gold-100);
+    letter-spacing: 0.01em;
+}
+
+.cabinet-brand-sub {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rk-gold-300);
+    margin-top: 3px;
+}
+
+.cabinet-bundle-switch {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.cabinet-bundle-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(14, 4, 9, 0.55);
+    color: rgba(251, 240, 207, 0.82);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease,
+        transform 160ms var(--ease-tactile);
+    line-height: 1.15;
+}
+
+.cabinet-bundle-btn:hover {
+    border-color: rgba(231, 200, 110, 0.6);
+}
+
+.cabinet-bundle-btn.is-active {
+    border-color: var(--rk-gold-300);
+    background: linear-gradient(180deg, rgba(231, 200, 110, 0.22), rgba(164, 123, 31, 0.12));
+    box-shadow: 0 0 0 1px rgba(231, 200, 110, 0.25), 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+
+.cabinet-bundle-btn .bundle-name {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--rk-gold-100);
+}
+
+.cabinet-bundle-btn .bundle-price {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--rk-gold-300);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cabinet-bundle-btn .bundle-compare {
+    text-decoration: line-through;
+    opacity: 0.6;
+    color: rgba(251, 240, 207, 0.7);
+    font-size: 9px;
+}
+
+.cabinet-bundle-btn.is-active .bundle-price {
+    color: var(--rk-gold-200);
+}
+
+/* Grid internal 66 : 34 */
+.cabinet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px;
+    align-items: stretch;
+}
+
+#cabinet-window-slot { grid-column: 1; grid-row: 1; min-width: 0; }
+#cabinet-control-slot { grid-column: 2; grid-row: 1; min-width: 0; }
+#cabinet-tray-slot { grid-column: 1; grid-row: 2; min-width: 0; }
+#cabinet-counter-slot { grid-column: 2; grid-row: 2; min-width: 0; }
+
+.cabinet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.cabinet-louvers {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.cabinet-louvers span {
+    display: block;
+    width: 82px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(8, 3, 6, 0.9), rgba(40, 14, 24, 0.7));
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 220, 160, 0.08);
+}
+
+.cabinet-footer-text {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: rgba(251, 240, 207, 0.62);
+    text-align: right;
+    line-height: 1.35;
+}
+
+#cabinet-drop-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    overflow: hidden;
+    border-radius: var(--radius-cabinet);
+}
+
+.flying-fabric-roll {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 86px;
+    height: 54px;
+    border-radius: 999px;
+    border: 2px solid rgba(231, 200, 110, 0.75);
+    box-shadow: 0 12px 20px -6px rgba(0, 0, 0, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    will-change: transform, opacity;
+    z-index: 35;
+}
+
+.flying-fabric-roll img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --------------------------------------------------------------------------
+   2. JENDELA KACA & DRUM CAROUSEL 3-SLOT
+   -------------------------------------------------------------------------- */
+.cabinet-glass-window {
+    position: relative;
+    border-radius: 16px;
+    padding: 10px 12px 8px;
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    background-color: #1c0510;
+    background-image: radial-gradient(90% 70% at 50% 0%, rgba(255, 196, 120, 0.16), transparent 64%),
+        radial-gradient(120% 90% at 30% 0%, rgba(120, 32, 56, 0.5), transparent 60%),
+        radial-gradient(90% 70% at 80% 100%, rgba(8, 2, 6, 0.7), transparent 65%);
+    box-shadow: var(--shadow-cabinet-glass);
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    outline: none;
+}
+
+.cabinet-glass-window:focus-visible {
+    box-shadow: var(--shadow-cabinet-glass), 0 0 0 2px rgba(231, 200, 110, 0.55);
+}
+
+.cabinet-glass-reflections {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.cabinet-glass-reflections::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -10%;
+    width: 42%;
+    height: 170%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.085) 45%, rgba(255, 255, 255, 0.03) 55%, transparent);
+    transform: rotate(14deg);
+}
+
+.cabinet-glass-reflections::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: 8%;
+    width: 14%;
+    height: 150%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.06) 50%, transparent);
+    transform: rotate(14deg);
+}
+
+.cabinet-window-light {
+    position: absolute;
+    left: 50%;
+    top: -38px;
+    width: 62%;
+    height: 80px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 210, 130, 0.32), transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cabinet-active-pointer {
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    transform: translateX(-50%);
+    z-index: 8;
+    color: var(--rk-gold-300);
+    filter: drop-shadow(0 0 6px rgba(231, 200, 110, 0.65));
+    pointer-events: none;
+}
+
+.cabinet-drum-track {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: 1fr 1.16fr 1fr;
+    align-items: end;
+    gap: 8px;
+    padding: 16px 28px 4px;
+    min-height: 208px;
+    will-change: transform, opacity;
+}
+
+.cabinet-roll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    transition: transform 220ms var(--ease-tactile), opacity 220ms ease;
+}
+
+.cabinet-roll--prev,
+.cabinet-roll--next {
+    opacity: 0.68;
+    transform: scale(0.86);
+    transform-origin: bottom center;
+}
+
+.cabinet-roll--prev:hover,
+.cabinet-roll--next:hover {
+    opacity: 0.9;
+}
+
+.cabinet-roll--active {
+    transform: scale(1.06);
+    transform-origin: bottom center;
+    cursor: default;
+}
+
+.cabinet-roll-body {
+    position: relative;
+    width: 100%;
+    max-width: 96px;
+    height: 142px;
+    border-radius: 16px / 22px;
+    border: 2px solid rgba(231, 200, 110, 0.42);
+    overflow: hidden;
+    background-size: 72px 72px;
+    background-position: center;
+    box-shadow: 0 14px 22px -10px rgba(0, 0, 0, 0.75), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+    will-change: transform;
+}
+
+.cabinet-roll--active .cabinet-roll-body {
+    border-color: var(--rk-gold-300);
+    box-shadow: 0 16px 26px -10px rgba(0, 0, 0, 0.8), 0 0 24px rgba(231, 200, 110, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.cabinet-roll-body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cabinet-roll-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.08) 14%,
+        rgba(255, 255, 255, 0.16) 38%,
+        rgba(255, 255, 255, 0.05) 52%,
+        rgba(0, 0, 0, 0.18) 80%,
+        rgba(0, 0, 0, 0.6) 100%
+    );
+}
+
+.cabinet-roll-shade::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 14%;
+    width: 16%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    filter: blur(2px);
+}
+
+.cabinet-roll-spiral {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(251, 240, 207, 0.65) 0 1.5px, rgba(40, 10, 18, 0.5) 1.5px 4px);
+    border: 1px solid rgba(231, 200, 110, 0.55);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+    opacity: 0.85;
+}
+
+.cabinet-roll-pedestal {
+    width: 82%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(231, 200, 110, 0.35), rgba(20, 6, 10, 0.8));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    margin-top: -2px;
+}
+
+.cabinet-roll--active .cabinet-roll-pedestal {
+    background: linear-gradient(180deg, rgba(231, 200, 110, 0.85), rgba(164, 123, 31, 0.35));
+    box-shadow: 0 0 14px rgba(231, 200, 110, 0.5);
+}
+
+.cabinet-roll-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.15;
+}
+
+.cabinet-roll-label .roll-name {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(251, 240, 207, 0.88);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.cabinet-roll--active .cabinet-roll-label .roll-name {
+    color: var(--rk-gold-100);
+    font-size: 11.5px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.cabinet-roll-label .roll-price {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--rk-gold-300);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cabinet-drum-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9;
+    width: 30px;
+    height: 44px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: rgba(16, 4, 9, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: var(--rk-gold-200);
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.cabinet-drum-arrow:hover {
+    background: rgba(90, 15, 36, 0.92);
+}
+
+.cabinet-drum-arrow:active {
+    transform: translateY(-50%) scale(0.94);
+}
+
+.cabinet-drum-arrow--left { left: 6px; }
+.cabinet-drum-arrow--right { right: 6px; }
+
+.cabinet-window-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 4px 0;
+    position: relative;
+    z-index: 4;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(251, 240, 207, 0.6);
+    font-weight: 700;
+}
+
+.cabinet-window-caption strong {
+    color: var(--rk-gold-200);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+
+/* --------------------------------------------------------------------------
+   3. PANEL KONTROL TAKTIL (KENOP & TUAS)
+   -------------------------------------------------------------------------- */
+.cabinet-control-panel {
+    position: relative;
+    height: 100%;
+    border-radius: 16px;
+    padding: 12px 12px 10px;
+    border: 1.5px solid rgba(60, 40, 10, 0.55);
+    color: var(--rk-maroon-950);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 22px -12px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+}
+
+.cabinet-control-panel .panel-rivet {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3cf, var(--rk-brass-dark));
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    opacity: 0.85;
+}
+
+.cabinet-control-panel .panel-rivet--tl { top: 5px; left: 5px; }
+.cabinet-control-panel .panel-rivet--tr { top: 5px; right: 5px; }
+.cabinet-control-panel .panel-rivet--bl { bottom: 5px; left: 5px; }
+.cabinet-control-panel .panel-rivet--br { bottom: 5px; right: 5px; }
+
+.cabinet-panel-title {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(42, 7, 18, 0.72);
+    text-align: center;
+}
+
+.cabinet-panel-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    gap: 8px;
+    flex: 1;
+    padding-top: 2px;
+}
+
+.cabinet-knob-group,
+.cabinet-lever-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.cabinet-knob {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid rgba(42, 7, 18, 0.75);
+    background: radial-gradient(circle at 34% 28%, #5a5560, #26232b 46%, #0f0d12 82%);
+    box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    padding: 0;
+    touch-action: manipulation;
+}
+
+.cabinet-knob::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+}
+
+.cabinet-knob-edge {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(0, 0, 0, 0.55) 0deg 4deg, rgba(255, 255, 255, 0.1) 4deg 8deg);
+    -webkit-mask: radial-gradient(circle, transparent 0 33px, #000 34px 37px, transparent 38px);
+    mask: radial-gradient(circle, transparent 0 33px, #000 34px 37px, transparent 38px);
+    pointer-events: none;
+}
+
+.cabinet-knob-pointer {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 4px;
+    height: 22px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--rk-gold-200), var(--rk-gold-400));
+    box-shadow: 0 0 8px rgba(231, 200, 110, 0.75);
+    transform-origin: 50% 29px;
+    will-change: transform;
+}
+
+.cabinet-knob-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--rk-gold-200), var(--rk-gold-500) 55%, var(--rk-brass-dark));
+    box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.cabinet-knob:hover {
+    filter: brightness(1.08);
+}
+
+.cabinet-knob:active {
+    transform: scale(0.97);
+}
+
+.cabinet-knob-mini-row {
+    display: flex;
+    gap: 5px;
+}
+
+.cabinet-mini-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(42, 7, 18, 0.6);
+    background: linear-gradient(180deg, rgba(255, 250, 235, 0.55), rgba(200, 170, 100, 0.35));
+    color: var(--rk-maroon-950);
+    font-weight: 900;
+    font-size: 15px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.cabinet-mini-btn:hover {
+    filter: brightness(1.08);
+}
+
+.cabinet-mini-btn:active {
+    transform: translateY(1px);
+}
+
+.cabinet-control-label {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(42, 7, 18, 0.85);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.cabinet-lever-track {
+    position: relative;
+    width: 14px;
+    height: 104px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(8, 3, 6, 0.9), rgba(44, 24, 12, 0.65) 55%, rgba(8, 3, 6, 0.85));
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 240, 200, 0.35);
+    margin-top: 2px;
+}
+
+.cabinet-lever-rod {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    width: 5px;
+    height: 58px;
+    margin-left: -2.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6f6a72, #e8e2d4 45%, #6f6a72);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.cabinet-lever-ball {
+    position: absolute;
+    left: 50%;
+    top: 46px;
+    width: 36px;
+    height: 36px;
+    margin-left: -18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(90, 50, 10, 0.75);
+    background: radial-gradient(circle at 34% 28%, #fff6d8 0%, var(--rk-gold-200) 22%, var(--rk-gold-400) 55%, var(--rk-gold-600) 100%);
+    box-shadow: 0 6px 12px -4px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 5px rgba(90, 50, 10, 0.5);
+    cursor: pointer;
+    padding: 0;
+    will-change: transform;
+    z-index: 2;
+}
+
+.cabinet-lever-ball:hover {
+    filter: brightness(1.06);
+}
+
+.cabinet-lever-ball:active {
+    cursor: grabbing;
+}
+
+/* --------------------------------------------------------------------------
+   4. LED COUNTER
+   -------------------------------------------------------------------------- */
+.cabinet-led-counter {
+    position: relative;
+    height: 100%;
+    min-height: 104px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(212, 175, 55, 0.38);
+    background: var(--rk-led-bg);
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.85), 0 10px 20px -12px rgba(0, 0, 0, 0.8);
+    padding: 9px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    color: var(--rk-led-amber);
+}
+
+.cabinet-led-counter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+}
+
+.cabinet-led-counter.is-complete {
+    border-color: rgba(125, 240, 168, 0.6);
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.85), 0 0 22px rgba(125, 240, 168, 0.25);
+}
+
+.cabinet-led-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.cabinet-led-digits {
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--rk-led-amber);
+    text-shadow: 0 0 12px rgba(255, 201, 107, 0.55);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cabinet-led-counter.is-complete .cabinet-led-digits {
+    color: var(--rk-led-green);
+    text-shadow: 0 0 14px rgba(125, 240, 168, 0.65);
+}
+
+.cabinet-led-route {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    min-width: 0;
+}
+
+.cabinet-led-route span {
+    font-size: 7.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 201, 107, 0.55);
+    font-weight: 700;
+}
+
+.cabinet-led-route strong {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--rk-gold-200);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cabinet-led-sub {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 201, 107, 0.72);
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cabinet-led-counter.is-complete .cabinet-led-sub {
+    color: var(--rk-led-green);
+}
+
+.cabinet-led-dots {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.rk-led-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 201, 107, 0.14);
+    border: 1px solid rgba(255, 201, 107, 0.25);
+}
+
+.rk-led-dot.is-on {
+    background: var(--rk-led-amber);
+    border-color: var(--rk-led-amber);
+    box-shadow: 0 0 8px rgba(255, 201, 107, 0.8);
+}
+
+.cabinet-led-counter.is-complete .rk-led-dot.is-on {
+    background: var(--rk-led-green);
+    border-color: var(--rk-led-green);
+    box-shadow: 0 0 8px rgba(125, 240, 168, 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   5. BAKI 6 SLOT 2×3
+   -------------------------------------------------------------------------- */
+.cabinet-drop-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cabinet-drop-tray {
+    position: relative;
+    border-radius: 16px;
+    padding: 10px 12px;
+    border: 1.5px solid rgba(212, 175, 55, 0.38);
+    background-color: #240611;
+    background-image: radial-gradient(120% 90% at 30% 0%, rgba(120, 32, 56, 0.45), transparent 60%),
+        radial-gradient(90% 70% at 80% 100%, rgba(10, 2, 6, 0.7), transparent 65%);
+    box-shadow: var(--shadow-compartment-inset);
+}
+
+.cabinet-drop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.cabinet-slot {
+    position: relative;
+    height: 58px;
+    border-radius: 999px;
+    border: 1.5px dashed rgba(231, 200, 110, 0.18);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(255, 255, 255, 0.03));
+    box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.6), inset 0 -2px 3px rgba(255, 220, 160, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    cursor: default;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+    will-change: transform;
+}
+
+.cabinet-slot.is-filled {
+    border: 1.5px solid rgba(231, 200, 110, 0.5);
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.cabinet-slot.is-filled:hover {
+    border-color: var(--rk-gold-200);
+    box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.6), 0 0 14px rgba(231, 200, 110, 0.25);
+}
+
+.cabinet-slot-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(231, 200, 110, 0.3);
+    letter-spacing: 0.1em;
+}
+
+.cabinet-slot-roll {
+    position: absolute;
+    inset: 5px 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background-size: 46px 46px;
+    border: 1.5px solid rgba(231, 200, 110, 0.45);
+    box-shadow: 0 5px 10px -4px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity;
+}
+
+.cabinet-slot-roll img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cabinet-slot-roll::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 30%, transparent 68%, rgba(0, 0, 0, 0.45) 100%);
+    pointer-events: none;
+}
+
+.cabinet-slot-roll-label {
+    position: relative;
+    z-index: 2;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fffaf0;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(16, 3, 8, 0.55);
+    max-width: calc(100% - 20px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cabinet-slot-remove {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(231, 200, 110, 0.6);
+    background: rgba(16, 3, 8, 0.85);
+    color: var(--rk-gold-200);
+    font-size: 12px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity 160ms ease;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.cabinet-slot.is-filled:hover .cabinet-slot-remove,
+.cabinet-slot.is-filled:focus-visible .cabinet-slot-remove {
+    opacity: 1;
+}
+
+.cabinet-full-ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--rk-gold-200), var(--rk-gold-400) 60%, var(--rk-gold-600));
+    color: var(--rk-maroon-950);
+    border: 1px solid rgba(90, 15, 36, 0.35);
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.cabinet-full-ribbon .ribbon-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    min-width: 0;
+}
+
+.cabinet-full-ribbon button {
+    border: 0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--rk-maroon-700), var(--rk-maroon-950));
+    color: var(--rk-gold-200);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 30px;
+}
+
+.cabinet-full-ribbon button:hover {
+    filter: brightness(1.15);
+}
+
+/* --------------------------------------------------------------------------
+   6. PANGGUNG MEJA BUTIK MALAM (COUNTER & PACKED)
+   -------------------------------------------------------------------------- */
+.boutique-counter-scene {
+    position: relative;
+    width: min(1000px, 100%);
+    margin-inline: auto;
+    border-radius: 28px;
+    padding: 26px 22px 22px;
+    overflow: hidden;
+    border: 1.5px solid rgba(212, 175, 55, 0.32);
+    background-color: #111a2e;
+    background-image: radial-gradient(60% 50% at 50% 0%, rgba(255, 196, 120, 0.22), transparent 70%),
+        radial-gradient(90% 70% at 50% 100%, rgba(6, 10, 20, 0.78), transparent 70%),
+        linear-gradient(#232e4b 1px, transparent 1px),
+        linear-gradient(90deg, #232e4b 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 220, 160, 0.15);
+}
+
+.boutique-bokeh {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 196, 120, 0.28), transparent 68%);
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(4px);
+}
+
+.boutique-bokeh--left { left: -50px; top: -70px; }
+.boutique-bokeh--right { right: -50px; top: -80px; width: 190px; height: 190px; opacity: 0.75; }
+
+.boutique-table {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46%;
+    background-color: #3b2417;
+    background-image: repeating-linear-gradient(
+            90deg,
+            rgba(255, 215, 160, 0.045) 0 2px,
+            transparent 2px 26px,
+            rgba(0, 0, 0, 0.16) 26px 29px,
+            transparent 29px 64px
+        ),
+        radial-gradient(120% 80% at 50% 0%, rgba(255, 196, 120, 0.18), transparent 60%),
+        linear-gradient(180deg, #4a2d1c 0%, #26150d 100%);
+    border-top: 2px solid rgba(212, 175, 55, 0.35);
+    box-shadow: 0 -14px 30px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.boutique-counter-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+    will-change: transform, opacity;
+}
+
+.boutique-caption {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: var(--rk-gold-200);
+    flex-wrap: wrap;
+}
+
+.boutique-caption .caption-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--rk-gold-100);
+}
+
+.boutique-caption .caption-sub {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(251, 240, 207, 0.6);
+    font-weight: 700;
+}
+
+/* Kotak kado 6 slot */
+.cabinet-gift-box {
+    position: relative;
+    border-radius: 20px;
+    padding: 16px;
+    background-color: #1b1424;
+    background-image: radial-gradient(120% 90% at 30% 0%, rgba(120, 32, 56, 0.4), transparent 62%),
+        radial-gradient(90% 70% at 85% 100%, rgba(6, 2, 5, 0.7), transparent 65%);
+    border: 2px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 26px 50px -18px rgba(0, 0, 0, 0.8), inset 0 0 0 4px rgba(0, 0, 0, 0.32),
+        inset 0 0 0 5px rgba(212, 175, 55, 0.18);
+    overflow: hidden;
+    will-change: transform;
+}
+
+.cabinet-gift-box::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 14px;
+    border: 1px dashed rgba(231, 200, 110, 0.22);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.gift-box-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.gift-roll-slot {
+    position: relative;
+    height: 128px;
+    border-radius: 16px;
+    border: 1px solid rgba(231, 200, 110, 0.3);
+    background: rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.gift-roll-body {
+    position: absolute;
+    inset: 6px 10px;
+    border-radius: 14px / 20px;
+    overflow: hidden;
+    background-size: 56px 56px;
+    border: 1.5px solid rgba(231, 200, 110, 0.45);
+    box-shadow: 0 12px 20px -10px rgba(0, 0, 0, 0.8), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+
+.gift-roll-body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gift-roll-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 20%, rgba(255, 255, 255, 0.12) 42%, transparent 58%, rgba(0, 0, 0, 0.5) 100%);
+    pointer-events: none;
+}
+
+.gift-roll-label {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 8px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 3, 8, 0.78);
+    border: 1px solid rgba(231, 200, 110, 0.35);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rk-gold-100);
+    white-space: nowrap;
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tutup box emas */
+#cabinet-gift-lid {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: 20px;
+    border: 2px solid var(--rk-gold-400);
+    background-color: var(--rk-maroon-950);
+    background-image: radial-gradient(circle at 50% 36%, rgba(231, 200, 110, 0.22), transparent 46%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.05) 0 2px, transparent 2px 18px),
+        linear-gradient(155deg, #1b1424 0%, #2a0712 55%, #12060d 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    box-shadow: 0 24px 44px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 5px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 6px rgba(212, 175, 55, 0.55);
+    will-change: transform, opacity;
+}
+
+#cabinet-gift-lid::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(231, 200, 110, 0.45);
+    pointer-events: none;
+}
+
+.cabinet-lid-moon {
+    color: rgba(231, 200, 110, 0.75);
+}
+
+.cabinet-lid-brand {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #fff3cf 0%, var(--rk-gold-300) 45%, var(--rk-gold-500) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.cabinet-lid-sub {
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(251, 240, 207, 0.72);
+    font-weight: 700;
+}
+
+/* Kartu kanan */
+.boutique-card {
+    position: relative;
+    border-radius: 16px;
+    border: 1.5px solid var(--rk-gold-400);
+    box-shadow: var(--shadow-receipt);
+    padding: 18px 18px 16px;
+    color: var(--rk-ink-900);
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.boutique-card-title {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--rk-maroon-900);
+    line-height: 1.05;
+}
+
+.boutique-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(91, 69, 61, 0.35);
+    margin-bottom: 10px;
+}
+
+.boutique-link-btn {
+    border: 1px solid rgba(90, 15, 36, 0.25);
+    background: rgba(255, 252, 246, 0.7);
+    color: var(--rk-maroon-900);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-height: 30px;
+}
+
+.boutique-link-btn:hover {
+    background: rgba(90, 15, 36, 0.08);
+}
+
+.boutique-recap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    max-height: 168px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.boutique-recap-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+}
+
+.boutique-recap-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid rgba(90, 15, 36, 0.25);
+    background-size: 26px 26px;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.boutique-recap-swatch img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.boutique-recap-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    color: var(--rk-ink-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.boutique-recap-name small {
+    display: block;
+    font-weight: 600;
+    font-size: 9px;
+    color: var(--rk-ink-400);
+    font-family: var(--font-mono);
+}
+
+.boutique-recap-qty {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--rk-maroon-900);
+    white-space: nowrap;
+}
+
+.boutique-savings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(63, 166, 107, 0.12);
+    border: 1px solid rgba(63, 166, 107, 0.4);
+    color: #1f6b42;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.boutique-summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 0;
+    border-top: 1px dashed rgba(91, 69, 61, 0.35);
+    border-bottom: 1px dashed rgba(91, 69, 61, 0.35);
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--rk-ink-600);
+}
+
+.boutique-summary-rows .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.boutique-summary-rows .row.total {
+    padding-top: 5px;
+    margin-top: 3px;
+    border-top: 1px dashed rgba(91, 69, 61, 0.3);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--rk-maroon-900);
+}
+
+.boutique-packed-text {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--rk-ink-600);
+    margin-bottom: 10px;
+}
+
+.boutique-packed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.boutique-packed-chip {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(90, 15, 36, 0.08);
+    border: 1px solid rgba(90, 15, 36, 0.18);
+    color: var(--rk-maroon-900);
+    white-space: nowrap;
+}
+
+.boutique-packed-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cabinet-checkout-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIF CABINET
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+    .cabinet-zone {
+        height: auto;
+        align-items: flex-start;
+    }
+
+    .rk-cabinet-body {
+        padding: 16px 14px 12px;
+        border-radius: 20px;
+    }
+
+    .cabinet-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 10px;
+    }
+
+    #cabinet-window-slot { grid-column: 1; grid-row: 1; }
+    #cabinet-control-slot { grid-column: 1; grid-row: 2; }
+    #cabinet-tray-slot { grid-column: 1; grid-row: 3; }
+    #cabinet-counter-slot { grid-column: 1; grid-row: 4; }
+
+    .cabinet-control-panel {
+        padding: 10px 12px;
+    }
+
+    .cabinet-panel-row {
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+    }
+
+    .cabinet-panel-title {
+        margin-bottom: 2px;
+    }
+
+    .cabinet-knob {
+        width: 64px;
+        height: 64px;
+    }
+
+    .cabinet-knob-pointer {
+        transform-origin: 50% 25px;
+        top: 6px;
+        height: 19px;
+    }
+
+    .cabinet-knob-edge {
+        -webkit-mask: radial-gradient(circle, transparent 0 29px, #000 30px 33px, transparent 34px);
+        mask: radial-gradient(circle, transparent 0 29px, #000 30px 33px, transparent 34px);
+    }
+
+    .cabinet-lever-track {
+        height: 92px;
+    }
+
+    .cabinet-lever-ball {
+        top: 38px;
+        width: 40px;
+        height: 40px;
+        margin-left: -20px;
+    }
+
+    .cabinet-mini-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .cabinet-led-counter {
+        min-height: 92px;
+    }
+
+    .cabinet-drum-track {
+        min-height: 176px;
+        padding: 14px 22px 2px;
+    }
+
+    .cabinet-roll-body {
+        height: 118px;
+        max-width: 84px;
+    }
+
+    .cabinet-roll-spiral {
+        width: 20px;
+        height: 20px;
+        right: 5px;
+        bottom: 5px;
+    }
+
+    .cabinet-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cabinet-footer-text {
+        text-align: left;
+    }
+
+    .cabinet-header {
+        margin-bottom: 10px;
+    }
+
+    .cabinet-bundle-switch {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .boutique-counter-scene {
+        padding: 18px 12px 16px;
+        border-radius: 20px;
+    }
+
+    .boutique-counter-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .gift-roll-slot {
+        height: 92px;
+    }
+
+    .boutique-card {
+        max-height: none;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 480px) {
+    .cabinet-brand-title {
+        font-size: 16px;
+    }
+
+    .cabinet-bundle-btn {
+        flex: 1;
+        padding: 6px 8px;
+    }
+
+    .cabinet-bundle-btn .bundle-name {
+        font-size: 9.5px;
+    }
+
+    .cabinet-drum-track {
+        grid-template-columns: 1fr 1.14fr 1fr;
+        gap: 4px;
+        padding: 14px 16px 2px;
+    }
+
+    .cabinet-drum-arrow {
+        width: 26px;
+        height: 40px;
+    }
+
+    .cabinet-roll-body {
+        height: 104px;
+        max-width: 76px;
+    }
+
+    .cabinet-roll-label .roll-name {
+        font-size: 8.5px;
+    }
+
+    .cabinet-slot {
+        height: 52px;
+    }
+
+    .cabinet-slot-roll-label {
+        font-size: 7.5px;
+        padding: 1px 5px;
+    }
+
+    .gift-roll-slot {
+        height: 80px;
+    }
+
+    .gift-box-grid {
+        gap: 7px;
+    }
+
+    .boutique-card {
+        padding: 14px 12px 12px;
+    }
+
+    .boutique-card-title {
+        font-size: 18px;
+    }
+
+    .cabinet-led-digits {
+        font-size: 26px;
+    }
+}

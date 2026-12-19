@@ -1,0 +1,44 @@
+RUMAH KAIN PALEMBANG — Konfigurator Wastra Interaktif
+=====================================================
+
+Paket ini sudah lengkap: source code, vendor Composer, aset build (public/build),
+dan database SQLite yang sudah di-seed. Tidak perlu npm/composer install.
+
+PERSYARATAN
+- PHP 8.3 atau lebih baru (dengan ekstensi standar Laravel: pdo_sqlite, mbstring, openssl, dll.)
+
+CARA MENJALANKAN (Windows PowerShell)
+1. Ekstrak folder "rumah-kain-palembang" dari ZIP ini.
+2. Buka terminal di dalam folder tersebut.
+3. Jalankan:
+       php artisan serve
+4. Buka browser:
+       Etalase publik : http://127.0.0.1:8000
+       Panel admin    : http://127.0.0.1:8000/admin
+
+AKUN ADMIN
+- Email    : admin@rumahkainpalembang.test
+- Password : RumahKain#2026
+
+KODE PROMO AKTIF
+- AKHIRTAHUN  : potongan 10% (maks Rp250.000, min belanja Rp400.000)
+- SARIMBIT50  : potongan Rp50.000 (khusus Meja Rancang, min Rp650.000)
+- HAMPERS75   : potongan Rp75.000 (khusus Lemari Hampers, min Rp1.200.000)
+
+CATATAN
+- Database: database/database.sqlite (sudah terisi katalog + promo + admin).
+- Untuk mereset data: php artisan migrate:fresh --seed
+- Jika ingin mengubah tampilan: npm install && npm run build
+- Jika .env hilang saat ekstrak: salin dari .env.example lalu jalankan
+  php artisan key:generate
+- File ZIP tidak menyertakan node_modules (tidak diperlukan untuk menjalankan app).
+
+STRUKTUR SINGKAT
+- app/            : controller, service (PricingService, OrderService), model
+- resources/views : Blade (atelier, cabinet, admin, checkout/nota)
+- resources/js    : Alpine store, roda atelier, drum cabinet, audio, GSAP
+- resources/css   : design tokens + tema wastra
+- routes/web.php  : 29 route publik + admin
+- tests/Feature   : 35 tes (PricingApi, OrderCheckout, AdminAccess)
+
+Selamat mencoba — semoga wastra Palembang makin dikenal.
