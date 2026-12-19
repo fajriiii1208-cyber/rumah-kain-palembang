@@ -13,7 +13,7 @@ Semua audio (7 cue) disintesis prosedural lewat Web Audio API — tanpa file MP3
 
 | Lapisan | Teknologi |
 | --- | --- |
-| Backend | PHP 8.3+ (diuji pada 8.4) · Laravel 13 · SQLite (skema portabel MySQL) |
+| Backend | PHP 8.4.1+ (diuji pada 8.4) · Laravel 13 · SQLite (skema portabel MySQL) |
 | Frontend | Blade · Alpine.js 3 + `@alpinejs/persist` · GSAP 3 · Tailwind CSS v4 (`@tailwindcss/vite`) · Vite · Lucide |
 | Database | 12 migrasi (11 tabel domain + `is_admin` pada `users`) · 11 model · seeder idempoten |
 | Keamanan | Middleware `SecurityHeaders`, middleware `admin`, rate limit API, `/dev/tokens` hanya `APP_ENV=local` |
@@ -23,36 +23,48 @@ Semua audio (7 cue) disintesis prosedural lewat Web Audio API — tanpa file MP3
 
 ## 2. Kebutuhan Sistem
 
-- PHP **8.3+** dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd` (disarankan untuk unggah gambar)
+- PHP **8.4.1+** (mengikuti `composer.lock`) dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd` (disarankan untuk unggah gambar)
+- Git
 - Composer 2
 - Node.js 20+ dan npm
 - Tidak wajib MySQL — default memakai `database/database.sqlite`
 
 ---
 
-## 3. Instalasi & Menjalankan Proyek
+## 3. Clone & Menjalankan Proyek (untuk Kolaborator)
+
+Repo: <https://github.com/fajriiii1208-cyber/rumah-kain-palembang>
+
+File berikut **tidak ikut** di repo (sudah di-ignore dan dibuat otomatis di komputer masing-masing): `.env`, `vendor/`, `node_modules/`, `public/build/`, `public/storage`, dan `database/database.sqlite`.
 
 ```powershell
-# 1) Dependensi
+# 1) Clone repo
+git clone https://github.com/fajriiii1208-cyber/rumah-kain-palembang.git
+cd rumah-kain-palembang
+
+# 2) Dependensi PHP & JS
 composer install
 npm install
 
-# 2) Lingkungan
-copy .env.example .env
+# 3) Lingkungan
+copy .env.example .env          # macOS/Linux: cp .env.example .env
 php artisan key:generate
 
-# 3) Database & data awal (idempoten)
+# 4) Database SQLite + data awal (idempoten)
+New-Item database\database.sqlite -Force   # macOS/Linux: touch database/database.sqlite
 php artisan migrate:fresh --seed
 php artisan storage:link
 
-# 4) Build aset frontend
+# 5) Build aset frontend
 npm run build
 
-# 5) Jalankan server lokal
+# 6) Jalankan server lokal
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`.
+Buka `http://127.0.0.1:8000`. Login admin: `admin@rumahkainpalembang.test` / `RumahKain#2026`.
+
+> Jika `php` di terminal masih versi lama (mis. XAMPP 8.2), panggil PHP 8.4 secara eksplisit. Contoh di Windows dengan Laravel Herd: `& "$env:USERPROFILE\.config\herd\bin\php84.bat" artisan serve`.
 
 Untuk pengembangan dengan hot reload:
 
@@ -61,6 +73,21 @@ npm run dev
 # di terminal lain:
 php artisan serve
 ```
+
+### Alur kolaborasi
+
+```powershell
+git pull                                   # ambil perubahan terbaru
+git checkout -b fitur/nama-fitur           # buat branch kerja
+# ... kerjakan perubahan ...
+git add .
+git commit -m "Deskripsi perubahan"
+git push -u origin fitur/nama-fitur        # lalu buka Pull Request di GitHub
+```
+
+- Setelah `git pull`, jalankan `composer install` / `npm install` bila `composer.lock` / `package-lock.json` berubah, lalu `php artisan migrate`.
+- Jangan pernah commit `.env`, `database/database.sqlite`, atau data pribadi (sudah di-ignore oleh Git).
+- Jalankan pengujian sebelum push: `php artisan test` (35 tes).
 
 ### Konfigurasi `.env` penting
 

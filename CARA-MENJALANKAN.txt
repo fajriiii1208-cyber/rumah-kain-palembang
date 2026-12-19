@@ -5,7 +5,7 @@ Paket ini sudah lengkap: source code, vendor Composer, aset build (public/build)
 dan database SQLite yang sudah di-seed. Tidak perlu npm/composer install.
 
 PERSYARATAN
-- PHP 8.3 atau lebih baru (dengan ekstensi standar Laravel: pdo_sqlite, mbstring, openssl, dll.)
+- PHP 8.4.1 atau lebih baru (mengikuti dependensi di folder vendor) (dengan ekstensi standar Laravel: pdo_sqlite, mbstring, openssl, dll.)
 
 CARA MENJALANKAN (Windows PowerShell)
 1. Ekstrak folder "rumah-kain-palembang" dari ZIP ini.
