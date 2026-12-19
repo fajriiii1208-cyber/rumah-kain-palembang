@@ -1,6 +1,6 @@
 # RUMAH KAIN PALEMBANG — Atelier Wastra Interaktif
 
-Aplikasi web full-stack Laravel untuk **Rumah Kain Palembang**: konfigurator wastra interaktif dua mode dengan pengalaman taktil seperti butik fisik, nota digital resmi, integrasi WhatsApp, panel pembeli untuk melacak pesanan, dan panel penjual lengkap.
+Aplikasi web full-stack Laravel untuk **Rumah Kain Palembang**: konfigurator wastra interaktif dua mode dengan pengalaman taktil seperti butik fisik, nota digital resmi, integrasi WhatsApp, panel pembeli untuk melacak pesanan, halaman **Kabar & Brosur Mingguan** ala *monthly news* yang seluruh konten & gambarnya dapat disunting penjual, dan panel penjual lengkap.
 
 - **Mode 1 — Meja Rancang Busana (`atelier`)**: roda pilihan vertikal, baki kayu-marun 6 kompartemen berperspektif, ilustrasi busana SVG prosedural, koreografi GSAP alat penempat kain, nota live berkode batang, animasi penutupan hardbox marun-emas, dan modal checkout.
 - **Mode 2 — Lemari Hampers (`cabinet`)**: lemari pajangan butik berbaut kuningan, jendela kaca reflektif dengan drum carousel 3-slot (9 gulungan kain), panel kontrol kenop & tuas tarik, counter LED `0/6 → 6/6`, baki 6 slot dengan fisika jatuh gravitasi, transisi ke meja butik malam, tutup kotak emas, lalu checkout paket.
@@ -137,7 +137,10 @@ Kode promo bawaan (berlaku pada 17 Desember 2026):
 | Metode | URI | Nama | Keterangan |
 | --- | --- | --- | --- |
 | GET | `/` | `home` | Etalase interaktif (katalog di-hydrate via `window.__RK_CATALOG__`) |
+| GET | `/kabar` | `kabar.show` | Kabar & Brosur Mingguan: hero, kartu sorotan, akordeon info, navigasi jangkar lengket, bagian produk bertab + rel horizontal, tautan kategori, tombol kembali ke atas |
 | GET | `/nota/{order_code}` | `receipt.show` | Nota digital publik permanen + tombol WhatsApp, Cetak, Unduh PNG |
+
+Halaman `/kabar` tampil dengan **semua slot gambar kosong** (placeholder elegan) sampai penjual mengunggah gambar dari Panel Penjual. Teks, tautan, kartu, bagian, dan item dibaca dari tabel `flyer_*` serta pengaturan `store_settings` grup `flyer` melalui `FlyerService`; hanya konten aktif yang ditampilkan ke pembeli.
 
 ### Panel Pembeli (`/pembeli`, publik tanpa login)
 
@@ -178,6 +181,19 @@ Rate limit: 60 permintaan/menit untuk endpoint kutipan & promo, 15 permintaan/me
 | PUT | `/penjual/promos/{promo}` | `admin.promos.update` |
 | GET | `/penjual/settings` | `admin.settings.index` |
 | PUT | `/penjual/settings` | `admin.settings.update` |
+| GET | `/penjual/kabar` | `admin.flyer.index` (kelola Kabar & Brosur) |
+| PUT | `/penjual/kabar/header` | `admin.flyer.header.update` (header, info, gambar hero) |
+| GET/POST | `/penjual/kabar/kartu/tambah` · `/penjual/kabar/kartu` | `admin.flyer.cards.create`, `admin.flyer.cards.store` |
+| GET/PUT/DELETE | `/penjual/kabar/kartu/{card}/edit` · `/penjual/kabar/kartu/{card}` | `admin.flyer.cards.edit`, `admin.flyer.cards.update`, `admin.flyer.cards.destroy` |
+| POST | `/penjual/kabar/kartu/{card}/urutkan` | `admin.flyer.cards.move` (naik/turun urutan) |
+| GET/POST | `/penjual/kabar/bagian/tambah` · `/penjual/kabar/bagian` | `admin.flyer.sections.create`, `admin.flyer.sections.store` |
+| GET/PUT/DELETE | `/penjual/kabar/bagian/{section}/edit` · `/penjual/kabar/bagian/{section}` | `admin.flyer.sections.edit`, `admin.flyer.sections.update`, `admin.flyer.sections.destroy` |
+| POST | `/penjual/kabar/bagian/{section}/urutkan` | `admin.flyer.sections.move` |
+| GET/POST | `/penjual/kabar/bagian/{section}/item/tambah` · `/penjual/kabar/bagian/{section}/item` | `admin.flyer.items.create`, `admin.flyer.items.store` |
+| GET/PUT/DELETE | `/penjual/kabar/bagian/{section}/item/{item}/edit` · `/penjual/kabar/bagian/{section}/item/{item}` | `admin.flyer.items.edit`, `admin.flyer.items.update`, `admin.flyer.items.destroy` |
+| POST | `/penjual/kabar/bagian/{section}/item/{item}/urutkan` | `admin.flyer.items.move` |
+
+Gambar Kabar (`jpg/jpeg/png/webp`, maks. 4 MB) disimpan di disk `public` pada folder `flyer/hero`, `flyer/cards`, dan `flyer/items`; berkas lama otomatis dihapus saat diganti/dihapus. Form item (tambah/sunting) memiliki **isi cepat** dari katalog kain/busana aktif yang disiapkan `FlyerItemController@catalogOptions`. Menghapus bagian ikut menghapus item beserta gambarnya.
 
 Semua rute memakai controller class (tanpa closure) sehingga aman untuk `route:cache`. Semua alamat lain (termasuk alamat lama `/admin`) ditangani fallback `InternalStudioController` yang mengembalikan `404`.
 
@@ -239,16 +255,17 @@ total_meters         = round((base_meters_busana + extra_meters_panel) × meter_
 app/
   Enums/                    OrderMode, OrderStatus, DeliveryMethod, DiscountType, GarmentCategory
   Http/Controllers/Api/     CatalogController, QuoteController, PromoController, OrderController, HealthController
-  Http/Controllers/Admin/   Auth, Dashboard, Order, Fabric, Garment, Promo, Setting (Panel Penjual)
-  Http/Controllers/         HomeController, OrderReceiptController, BuyerPanelController, InternalStudioController
+  Http/Controllers/Admin/   Auth, Dashboard, Order, Fabric, Garment, Promo, Setting, Flyer, FlyerCard, FlyerSection, FlyerItem (Panel Penjual)
+  Http/Controllers/         HomeController, KabarController, OrderReceiptController, BuyerPanelController, InternalStudioController
   Http/Middleware/          EnsureUserIsAdmin, SecurityHeaders
   Http/Requests/Api/        AtelierQuoteRequest, CabinetQuoteRequest, PromoCheckRequest, StoreOrderRequest
   Http/Resources/           7 resource katalog (field terformat)
-  Models/                   11 model domain + User
-  Services/                 PricingService, PromoService, CatalogService, OrderService
-  Support/helpers.php       format_idr(), format_meters(), rk_now()
+  Models/                   FlyerCard, FlyerSection, FlyerItem + model domain lain + User
+  Services/                 PricingService, PromoService, CatalogService, OrderService, FlyerService
+  Support/helpers.php       format_idr(), format_meters(), rk_now(), rk_link(), rk_link_is_external(), rk_whatsapp_url()
+  Support/FlyerImage.php    helper unggah/hapus gambar Kabar
 resources/
-  css/                      tokens.css, atelier-tray.css, cabinet.css, app-shell.css, app.css
+  css/                      tokens.css, atelier-tray.css, cabinet.css, app-shell.css, kabar.css, app.css
   js/core/                  api.js, store.js (Alpine $store.rk), audio.js, patterns.js, barcode.js, receipt-export.js
   js/atelier/               wheel.js, tailor-choreography.js, closing-sequence.js
   js/cabinet/               drum-carousel.js, controls.js, drop-physics.js, counter-scene.js
@@ -261,11 +278,13 @@ resources/
     cabinet/                stage, partials/*
     checkout/               receipt-page.blade.php
     buyer/                  dashboard.blade.php (Panel Pembeli)
-    admin/                  login, dashboard, orders/*, fabrics/*, garments/*, promos/*, settings/*
+    kabar/                  show.blade.php + partials/{card,section,item}.blade.php (Kabar & Brosur Mingguan)
+    admin/                  login, dashboard, orders/*, fabrics/*, garments/*, promos/*, settings/*,
+                            flyer/* (index, cards/form, sections/*, items/form)
 database/
-  migrations/               12 migrasi
-  seeders/                  CatalogSeeder, PromoAndSettingSeeder, AdminUserSeeder
-tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest
+  migrations/               13 migrasi
+  seeders/                  CatalogSeeder, PromoAndSettingSeeder, AdminUserSeeder, FlyerSeeder
+tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest, KabarTest
 ```
 
 ### Mesin State Frontend (`resources/js/core/store.js`)
@@ -294,6 +313,7 @@ Mencakup:
 - **`OrderCheckoutTest`** — checkout atelier & cabinet (`201`), penolakan cabinet belum 6 gulungan (`422`), harga dihitung ulang di server (nominal client diabaikan), kenaikan `used_count`, halaman nota digital `/nota/{order_code}` (JSON ekspor PNG, tombol WhatsApp/print, snapshot historis).
 - **`AdminAccessTest`** — tamu diarahkan ke login Panel Penjual, non-admin `403`, login/logout admin, seluruh halaman panel penjual, pembaruan status pesanan, pembaruan kain & busana (validasi, unggah/hapus foto), promo, pengaturan toko, header keamanan, serta memastikan alamat lama `/admin` dan panel internal pengembang tidak dapat ditemukan lewat rute publik.
 - **`BuyerPanelTest`** — Panel Pembeli dapat diakses publik, memuat koleksi wastra, form lacak pesanan (kode + nomor WhatsApp dengan normalisasi format nomor), penolakan nomor/kode salah tanpa membocorkan data, dan etalase publik tidak memajang alamat Panel Penjual.
+- **`KabarTest`** — Halaman `/kabar` tampil dengan gambar kosong dan seluruh konten awal, tautan WhatsApp/Instagram/eksternal aman, unggah/ganti/hapus gambar hero & kartu, validasi unggahan, CRUD kartu/bagian/item beserta urutan (`move`), gambar item, hapus beruntun (cascade) item saat bagian dihapus, filter tab kategori, format harga, isi cepat katalog, konten nonaktif tersembunyi dari publik, serta otorisasi tamu (redirect login) dan non-admin (`403`).
 
 ---
 

@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2a0712">
-    <title>@yield('title', 'Panel Penjual') â€” Rumah Kain Palembang</title>
+    <title>@yield('title', 'Panel Penjual') — Rumah Kain Palembang</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 13v20c0 14-11 23.5-26 29C17 56.5 6 47 6 33V13L32 3Z' fill='%232a0712' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M32 16 46 29H18L32 16Z' fill='%23e7c86e'/%3E%3C/svg%3E">
 
@@ -76,6 +76,17 @@
         .admin-btn--dark {
             background: linear-gradient(180deg, #6e1430, #3b0816); color: #f3df9f; border-color: rgba(212, 175, 55, 0.4);
         }
+        .admin-mini-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+            min-height: 32px; padding: 0.3rem 0.65rem; border-radius: 0.6rem;
+            border: 1px solid rgba(90, 15, 36, 0.16); background: #fff; color: #5a0f24;
+            font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+        .admin-mini-btn:hover { background: #f6efe6; border-color: rgba(90, 15, 36, 0.3); }
+        .admin-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .admin-mini-btn--danger { color: #9b1c1c; border-color: rgba(155, 28, 28, 0.22); background: #fff7f7; }
+        .admin-mini-btn--danger:hover { background: #feecec; border-color: rgba(155, 28, 28, 0.4); }
         @media (max-width: 1023px) {
             #admin-sidebar { transform: translateX(-100%); transition: transform 260ms ease; }
             #admin-sidebar.is-open { transform: translateX(0); }
@@ -107,6 +118,7 @@
                         ['route' => 'admin.orders.index', 'pattern' => 'admin.orders.*', 'label' => 'Pesanan', 'icon' => 'receipt-text'],
                         ['route' => 'admin.fabrics.index', 'pattern' => 'admin.fabrics.*', 'label' => 'Kain Wastra', 'icon' => 'layers'],
                         ['route' => 'admin.garments.index', 'pattern' => 'admin.garments.*', 'label' => 'Model Busana', 'icon' => 'shirt'],
+                        ['route' => 'admin.flyer.index', 'pattern' => 'admin.flyer.*', 'label' => 'Kabar & Brosur', 'icon' => 'newspaper'],
                         ['route' => 'admin.promos.index', 'pattern' => 'admin.promos.*', 'label' => 'Kode Promo', 'icon' => 'ticket'],
                         ['route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'label' => 'Pengaturan Toko', 'icon' => 'settings'],
                     ];
@@ -188,7 +200,7 @@
             </main>
 
             <footer class="border-t border-[#5a0f24]/10 px-4 py-4 text-center text-[11px] text-[#8b746b] lg:px-8">
-                Rumah Kain Palembang Â· Panel Pengelolaan Katalog &amp; Pesanan
+                Rumah Kain Palembang · Panel Pengelolaan Katalog &amp; Pesanan
             </footer>
         </div>
     </div>

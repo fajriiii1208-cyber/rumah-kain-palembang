@@ -3,6 +3,10 @@
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FabricController as AdminFabricController;
+use App\Http\Controllers\Admin\FlyerCardController as AdminFlyerCardController;
+use App\Http\Controllers\Admin\FlyerController as AdminFlyerController;
+use App\Http\Controllers\Admin\FlyerItemController as AdminFlyerItemController;
+use App\Http\Controllers\Admin\FlyerSectionController as AdminFlyerSectionController;
 use App\Http\Controllers\Admin\GarmentController as AdminGarmentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PromoController as AdminPromoController;
@@ -10,11 +14,13 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\BuyerPanelController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalStudioController;
+use App\Http\Controllers\KabarController;
 use App\Http\Controllers\OrderReceiptController;
 use Illuminate\Support\Facades\Route;
 
-// Etalase publik & nota digital
+// Etalase publik, kabar mingguan, & nota digital
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/kabar', [KabarController::class, 'show'])->name('kabar.show');
 Route::get('/nota/{order_code}', [OrderReceiptController::class, 'show'])->name('receipt.show');
 
 // Panel Pembeli
@@ -52,6 +58,31 @@ Route::prefix('penjual')->name('admin.')->group(function () {
 
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+        // Kabar & Brosur Mingguan (halaman publik /kabar)
+        Route::get('/kabar', [AdminFlyerController::class, 'index'])->name('flyer.index');
+        Route::put('/kabar/header', [AdminFlyerController::class, 'updateHeader'])->name('flyer.header.update');
+
+        Route::get('/kabar/kartu/tambah', [AdminFlyerCardController::class, 'create'])->name('flyer.cards.create');
+        Route::post('/kabar/kartu', [AdminFlyerCardController::class, 'store'])->name('flyer.cards.store');
+        Route::get('/kabar/kartu/{card}/edit', [AdminFlyerCardController::class, 'edit'])->name('flyer.cards.edit');
+        Route::put('/kabar/kartu/{card}', [AdminFlyerCardController::class, 'update'])->name('flyer.cards.update');
+        Route::delete('/kabar/kartu/{card}', [AdminFlyerCardController::class, 'destroy'])->name('flyer.cards.destroy');
+        Route::post('/kabar/kartu/{card}/urutkan', [AdminFlyerCardController::class, 'move'])->name('flyer.cards.move');
+
+        Route::get('/kabar/bagian/tambah', [AdminFlyerSectionController::class, 'create'])->name('flyer.sections.create');
+        Route::post('/kabar/bagian', [AdminFlyerSectionController::class, 'store'])->name('flyer.sections.store');
+        Route::get('/kabar/bagian/{section}/edit', [AdminFlyerSectionController::class, 'edit'])->name('flyer.sections.edit');
+        Route::put('/kabar/bagian/{section}', [AdminFlyerSectionController::class, 'update'])->name('flyer.sections.update');
+        Route::delete('/kabar/bagian/{section}', [AdminFlyerSectionController::class, 'destroy'])->name('flyer.sections.destroy');
+        Route::post('/kabar/bagian/{section}/urutkan', [AdminFlyerSectionController::class, 'move'])->name('flyer.sections.move');
+
+        Route::get('/kabar/bagian/{section}/item/tambah', [AdminFlyerItemController::class, 'create'])->name('flyer.items.create');
+        Route::post('/kabar/bagian/{section}/item', [AdminFlyerItemController::class, 'store'])->name('flyer.items.store');
+        Route::get('/kabar/bagian/{section}/item/{item}/edit', [AdminFlyerItemController::class, 'edit'])->name('flyer.items.edit');
+        Route::put('/kabar/bagian/{section}/item/{item}', [AdminFlyerItemController::class, 'update'])->name('flyer.items.update');
+        Route::delete('/kabar/bagian/{section}/item/{item}', [AdminFlyerItemController::class, 'destroy'])->name('flyer.items.destroy');
+        Route::post('/kabar/bagian/{section}/item/{item}/urutkan', [AdminFlyerItemController::class, 'move'])->name('flyer.items.move');
     });
 });
 

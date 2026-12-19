@@ -18,8 +18,8 @@
             'whatsapp_number' => ['label' => 'Nomor WhatsApp Toko', 'help' => 'Hanya angka, spasi, tanda hubung, atau awalan +. Contoh: 6281200000000.', 'type' => 'text', 'placeholder' => '6281200000000'],
             'store_city' => ['label' => 'Kota Toko', 'help' => 'Kota asal butik untuk informasi pengiriman.', 'type' => 'text', 'placeholder' => 'Palembang'],
             'pickup_address' => ['label' => 'Alamat Butik (Ambil di Butik)', 'help' => 'Ditampilkan pada opsi Ambil di Butik di modal checkout.', 'type' => 'textarea', 'rows' => 3, 'placeholder' => 'Nama butik, jalan, nomor, kelurahan, kecamatan, kota'],
-            'pickup_hours' => ['label' => 'Jam Operasional Butik', 'help' => 'Contoh: Seninâ€“Sabtu, 09.00â€“20.00 WIB.', 'type' => 'textarea', 'rows' => 2, 'placeholder' => 'Seninâ€“Sabtu, 09.00â€“20.00 WIB'],
-            'promo_banner_text' => ['label' => 'Teks Pita Promo', 'help' => 'Tampil di pita atas etalase publik. Kosongkan untuk menyembunyikan pita.', 'type' => 'textarea', 'rows' => 2, 'placeholder' => 'Disc akhir tahun Â· Gunakan kode AKHIRTAHUN untuk potongan 10%'],
+            'pickup_hours' => ['label' => 'Jam Operasional Butik', 'help' => 'Contoh: Senin–Sabtu, 09.00–20.00 WIB.', 'type' => 'textarea', 'rows' => 2, 'placeholder' => 'Senin–Sabtu, 09.00–20.00 WIB'],
+            'promo_banner_text' => ['label' => 'Teks Pita Promo', 'help' => 'Tampil di pita atas etalase publik. Kosongkan untuk menyembunyikan pita.', 'type' => 'textarea', 'rows' => 2, 'placeholder' => 'Disc akhir tahun · Gunakan kode AKHIRTAHUN untuk potongan 10%'],
             'price_disclaimer' => ['label' => 'Catatan Harga', 'help' => 'Catatan singkat mengenai estimasi harga katalog.', 'type' => 'textarea', 'rows' => 2, 'placeholder' => 'Harga katalog adalah estimasi awal dan dapat diperbarui melalui Panel Penjual.'],
         ];
 
@@ -98,7 +98,7 @@
                 </div>
                 <div class="mt-4 rounded-2xl border border-[#5a0f24]/10 bg-white/55 px-3.5 py-3 text-[11.5px] leading-relaxed text-[#5b453d]">
                     <p class="text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#8b746b]">Alamat Butik Tersimpan</p>
-                    <p class="mt-1 font-bold text-[#3b0816]">{{ $settings['pickup_address']->value ?? 'â€”' }}</p>
+                    <p class="mt-1 font-bold text-[#3b0816]">{{ $settings['pickup_address']->value ?? '—' }}</p>
                     <p class="font-mono-rk text-[10.5px] text-[#8b746b]">{{ $settings['pickup_hours']->value ?? '' }}</p>
                 </div>
             </div>

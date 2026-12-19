@@ -3,6 +3,7 @@
 @import './atelier-tray.css';
 @import './cabinet.css';
 @import './app-shell.css';
+@import './kabar.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

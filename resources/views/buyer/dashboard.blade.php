@@ -79,6 +79,10 @@
             </a>
 
             <nav class="flex items-center gap-2" aria-label="Navigasi panel pembeli">
+                <a href="{{ route('kabar.show') }}" class="brass-btn brass-btn--ghost brass-btn--sm">
+                    <x-icon name="newspaper" size="14" />
+                    Kabar
+                </a>
                 <a href="{{ route('home') }}" class="brass-btn brass-btn--ghost brass-btn--sm">
                     <x-icon name="store" size="14" />
                     Etalase
@@ -110,7 +114,16 @@
                 </p>
             @endif
 
-            <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-2xl">
+            <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:max-w-3xl">
+                <a href="{{ route('kabar.show') }}" class="bp-dark-card flex items-center gap-3 p-4 transition hover:border-[#e7c86e]/60">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7c86e]/15 text-[#e7c86e]">
+                        <x-icon name="newspaper" size="18" />
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block text-[13px] font-black text-[#fbf0cf]" style="font-family: var(--font-display);">Kabar &amp; Brosur Mingguan</span>
+                        <span class="block text-[11px] text-[#e9d9b8]">Promo, koleksi terbaru &amp; paket hadiah pilihan</span>
+                    </span>
+                </a>
                 <a href="{{ route('home', ['mode' => 'atelier']) }}" class="bp-dark-card flex items-center gap-3 p-4 transition hover:border-[#e7c86e]/60">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7c86e]/15 text-[#e7c86e]">
                         <x-icon name="scissors" size="18" />

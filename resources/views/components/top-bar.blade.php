@@ -99,6 +99,15 @@
             </button>
 
             <a
+                href="{{ route('kabar.show') }}"
+                class="rk-icon-btn"
+                aria-label="Kabar & Brosur Mingguan"
+                title="Kabar & Brosur Mingguan"
+            >
+                <x-icon name="newspaper" size="15" />
+            </a>
+
+            <a
                 href="{{ route('buyer.dashboard') }}"
                 class="rk-icon-btn"
                 aria-label="Panel Pembeli"

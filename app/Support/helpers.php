@@ -34,3 +34,69 @@ if (! function_exists('rk_now')) {
         return Carbon::now('Asia/Jakarta');
     }
 }
+
+if (! function_exists('rk_link')) {
+    /**
+     * Normalisasi tautan bebas dari Panel Penjual menjadi URL yang aman untuk tag <a>.
+     * Menerima path relatif ("/...", "#...", "?..." ), URL http(s), mailto:, dan tel:.
+     */
+    function rk_link(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, '#') || str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        if (preg_match('#^(https?://|mailto:|tel:)#i', $value) === 1) {
+            return $value;
+        }
+
+        if (str_starts_with($value, '?')) {
+            return '/'.$value;
+        }
+
+        return 'https://'.$value;
+    }
+}
+
+if (! function_exists('rk_link_is_external')) {
+    /**
+     * Apakah tautan hasil rk_link() mengarah ke situs luar (bukan domain aplikasi ini).
+     */
+    function rk_link_is_external(?string $href): bool
+    {
+        if (! is_string($href) || preg_match('#^https?://#i', $href) !== 1) {
+            return false;
+        }
+
+        $host = parse_url($href, PHP_URL_HOST);
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' && strcasecmp($host, (string) $appHost) !== 0;
+    }
+}
+
+if (! function_exists('rk_whatsapp_url')) {
+    /**
+     * Bangun tautan wa.me dari nomor WhatsApp toko (0812... / 62812... / +62 812...).
+     */
+    function rk_whatsapp_url(?string $number): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $number) ?? '';
+
+        if ($digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        }
+
+        return 'https://wa.me/'.$digits;
+    }
+}
