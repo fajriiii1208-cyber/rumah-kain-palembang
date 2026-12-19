@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Services\CatalogService;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class BuyerPanelController extends Controller
@@ -25,6 +26,7 @@ class BuyerPanelController extends Controller
 
     /**
      * Lacak pesanan pembeli memakai kode pesanan + nomor WhatsApp pemesan.
+     * Pesanan milik akun pembeli lain tidak pernah ditampilkan.
      */
     public function track(Request $request): View
     {
@@ -40,6 +42,7 @@ class BuyerPanelController extends Controller
 
         $code = strtoupper(preg_replace('/\s+/', '', (string) $validated['order_code']) ?? '');
         $phone = $this->orderService->normalizePhone((string) $validated['customer_phone']);
+        $buyerId = (int) Auth::guard('buyer')->id();
 
         $order = $code === ''
             ? null
@@ -48,7 +51,12 @@ class BuyerPanelController extends Controller
         $lookupError = null;
 
         // Jangan bocorkan apakah kode ada atau nomornya salah: satu pesan yang sama.
-        if (! $order || ! hash_equals((string) $order->customer_phone, $phone)) {
+        // Pesanan yang tertaut ke akun pembeli lain juga diperlakukan tidak ditemukan.
+        $isOtherBuyersOrder = $order !== null
+            && $order->buyer_id !== null
+            && (int) $order->buyer_id !== $buyerId;
+
+        if (! $order || $isOtherBuyersOrder || ! hash_equals((string) $order->customer_phone, $phone)) {
             $order = null;
             $lookupError = 'Pesanan tidak ditemukan. Periksa kembali kode pesanan dan nomor WhatsApp yang dipakai saat memesan.';
         }
@@ -65,8 +73,12 @@ class BuyerPanelController extends Controller
      */
     private function baseData(): array
     {
+        $buyer = Auth::guard('buyer')->user();
+
         return [
             'catalog' => $this->catalogService->getPublicPayload(),
+            'buyer' => $buyer,
+            'accountOrders' => $buyer ? $buyer->orders()->limit(20)->get() : collect(),
         ];
     }
 }

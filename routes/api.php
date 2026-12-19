@@ -16,4 +16,6 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::post('/promo/check', [PromoController::class, 'check']);
 });
 
-Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:15,1');
+// Middleware web dipasang agar pembuatan pesanan bisa membaca sesi login pembeli
+// (pesanan otomatis tertaut ke akun pembeli yang sedang masuk).
+Route::post('/orders', [OrderController::class, 'store'])->middleware(['web', 'throttle:15,1']);

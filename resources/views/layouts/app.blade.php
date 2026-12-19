@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
     <meta name="theme-color" content="#2a0712">
     <meta name="description" content="@yield('meta_description', 'Rumah Kain Palembang — konfigurator wastra interaktif: rancang busana songket & jumputan di Meja Rancang atau susun Hampers 6 gulungan di Lemari Hampers.')">
     <title>@yield('title', 'Rumah Kain Palembang — Atelier Wastra Interaktif')</title>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreOrderRequest;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
@@ -17,7 +18,8 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request): JsonResponse
     {
-        $order = $this->orderService->createOrder($request->validated());
+        $buyerId = Auth::guard('buyer')->id();
+        $order = $this->orderService->createOrder($request->validated(), $buyerId ? (int) $buyerId : null);
 
         return response()->json([
             'order_code' => $order->order_code,

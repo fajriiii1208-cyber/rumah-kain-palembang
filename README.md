@@ -63,7 +63,7 @@ php artisan serve
 ```
 
 Buka `http://127.0.0.1:8000`. Ada dua panel:
-- **Panel Pembeli** — `http://127.0.0.1:8000/pembeli` (lacak pesanan, riwayat pesanan perangkat, koleksi wastra)
+- **Panel Pembeli** — `http://127.0.0.1:8000/pembeli` (wajib masuk/daftar akun pembeli; lacak pesanan, riwayat pesanan akun, koleksi wastra)
 - **Panel Penjual** — `http://127.0.0.1:8000/penjual` (login: `admin@rumahkainpalembang.test` / `RumahKain#2026`)
 
 > Jika `php` di terminal masih versi lama (mis. XAMPP 8.2), panggil PHP 8.4 secara eksplisit. Contoh di Windows dengan Laravel Herd: `& "$env:USERPROFILE\.config\herd\bin\php84.bat" artisan serve`.
@@ -115,6 +115,9 @@ Seluruh nominal ongkir & akun admin default dapat diubah melalui `config/rumahka
 | Peran | Email | Kata sandi |
 | --- | --- | --- |
 | Penjual (admin) | `admin@rumahkainpalembang.test` | `RumahKain#2026` |
+| Pembeli | Daftar sendiri lewat `/pembeli/daftar` | Dipilih saat mendaftar (min. 8 karakter) |
+
+Akun pembeli disimpan di tabel `buyers` terpisah dengan guard `buyer` (tidak bercampur dengan akun admin di tabel `users`), sehingga kredensial admin tidak dapat dipakai masuk ke Panel Pembeli.
 
 Data seeder (dijalankan ulang dengan aman memakai `updateOrCreate`/`firstOrCreate`):
 
@@ -142,14 +145,25 @@ Kode promo bawaan (berlaku pada 17 Desember 2026):
 
 Halaman `/kabar` tampil dengan **semua slot gambar kosong** (placeholder elegan) sampai penjual mengunggah gambar dari Panel Penjual. Teks, tautan, kartu, bagian, dan item dibaca dari tabel `flyer_*` serta pengaturan `store_settings` grup `flyer` melalui `FlyerService`; hanya konten aktif yang ditampilkan ke pembeli.
 
-### Panel Pembeli (`/pembeli`, publik tanpa login)
+### Panel Pembeli (`/pembeli`, wajib login akun pembeli)
 
 | Metode | URI | Nama | Keterangan |
 | --- | --- | --- | --- |
-| GET | `/pembeli` | `buyer.dashboard` | Ruang pembeli: pintasan Meja Rancang & Lemari Hampers, lacak pesanan, riwayat pesanan di perangkat ini (`localStorage`), koleksi wastra pilihan |
-| POST | `/pembeli/lacak` | `buyer.track` | Lacak pesanan dengan **kode pesanan + nomor WhatsApp pemesan** (throttle 20/menit; pesan gagal seragam agar tidak membocorkan data) |
+| GET | `/pembeli/login` | `buyer.login` | Halaman masuk akun pembeli (email + kata sandi, opsi ingat sesi) |
+| POST | `/pembeli/login` | `buyer.login.submit` | Proses masuk via guard `buyer` (throttle 10/menit; pesan gagal seragam) |
+| GET | `/pembeli/daftar` | `buyer.register` | Form pendaftaran akun pembeli |
+| POST | `/pembeli/daftar` | `buyer.register.submit` | Buat akun (nama, email unik, nomor WhatsApp unik dinormalisasi `628...`, kata sandi min. 8 karakter + konfirmasi; throttle 6/menit) lalu langsung masuk |
+| GET | `/pembeli` | `buyer.dashboard` | Ruang pembeli (wajib masuk): pintasan Meja Rancang & Lemari Hampers, lacak pesanan, **Pesanan Anda** dari akun, koleksi wastra pilihan |
+| POST | `/pembeli/lacak` | `buyer.track` | Lacak pesanan dengan **kode pesanan + nomor WhatsApp pemesan** (wajib masuk, throttle 20/menit; pesan gagal seragam) |
+| POST | `/pembeli/logout` | `buyer.logout` | Keluar dari Panel Pembeli (sesi & token CSRF diperbarui) |
 
-Pesanan yang berhasil dibuat lewat etalase otomatis dicatat di `localStorage` browser pembeli (`rk_buyer_orders`) sehingga muncul di bagian "Pesanan Anda" pada Panel Pembeli. Etalase publik hanya menautkan ke Panel Pembeli; alamat Panel Penjual tidak dipromosikan di halaman publik.
+Keamanan Panel Pembeli:
+- Tamu yang membuka `/pembeli` atau mengirim form lacak diarahkan ke `/pembeli/login`; halaman login/daftar/pembeli bertanda `noindex, nofollow`.
+- Kata sandi di-hash otomatis, email disimpan huruf kecil, nomor WhatsApp dinormalisasi dan unik; login memakai pesan gagal generik agar tidak membocorkan email terdaftar.
+- Saat pembeli masuk lalu checkout lewat `/api/orders`, pesanan otomatis tertaut ke `orders.buyer_id`. Hanya pesanan milik akun tersebut yang tampil di "Pesanan Anda".
+- Form Lacak Pesanan tetap tersedia untuk pesanan tamu (kode + nomor WhatsApp); pesanan yang tertaut ke akun pembeli lain selalu dianggap tidak ditemukan. Checkout tamu tetap diperbolehkan.
+
+Etalase publik hanya menautkan ke halaman masuk Panel Pembeli; alamat Panel Penjual tidak dipromosikan di halaman publik.
 
 ### API JSON
 
@@ -160,7 +174,7 @@ Pesanan yang berhasil dibuat lewat etalase otomatis dicatat di `localStorage` br
 | POST | `/api/quote/atelier` | Kutipan Mode 1 (subtotal, diskon paket, promo, kemasan, ongkir, total, meter, baris nota, barcode seed) |
 | POST | `/api/quote/cabinet` | Kutipan Mode 2 (harga paket saat 6/6, hemat eceran, promo, ongkir) |
 | POST | `/api/promo/check` | Validasi kode promo untuk mode & subtotal tertentu |
-| POST | `/api/orders` | Simpan pesanan nyata (harga selalu dihitung ulang di server), balas `201` + `order_code`, `receipt_url`, `whatsapp_url` |
+| POST | `/api/orders` | Simpan pesanan nyata (harga selalu dihitung ulang di server), balas `201` + `order_code`, `receipt_url`, `whatsapp_url`. Memakai middleware `web` agar sesi pembeli terbaca; bila pembeli sedang masuk, pesanan tertaut ke `buyer_id` |
 
 Rate limit: 60 permintaan/menit untuk endpoint kutipan & promo, 15 permintaan/menit untuk pembuatan pesanan.
 
@@ -256,11 +270,12 @@ app/
   Enums/                    OrderMode, OrderStatus, DeliveryMethod, DiscountType, GarmentCategory
   Http/Controllers/Api/     CatalogController, QuoteController, PromoController, OrderController, HealthController
   Http/Controllers/Admin/   Auth, Dashboard, Order, Fabric, Garment, Promo, Setting, Flyer, FlyerCard, FlyerSection, FlyerItem (Panel Penjual)
+  Http/Controllers/Buyer/   AuthController (login, daftar, keluar akun pembeli)
   Http/Controllers/         HomeController, KabarController, OrderReceiptController, BuyerPanelController, InternalStudioController
-  Http/Middleware/          EnsureUserIsAdmin, SecurityHeaders
+  Http/Middleware/          EnsureUserIsAdmin, EnsureBuyerAuthenticated, SecurityHeaders
   Http/Requests/Api/        AtelierQuoteRequest, CabinetQuoteRequest, PromoCheckRequest, StoreOrderRequest
   Http/Resources/           7 resource katalog (field terformat)
-  Models/                   FlyerCard, FlyerSection, FlyerItem + model domain lain + User
+  Models/                   Buyer, FlyerCard, FlyerSection, FlyerItem + model domain lain + User
   Services/                 PricingService, PromoService, CatalogService, OrderService, FlyerService
   Support/helpers.php       format_idr(), format_meters(), rk_now(), rk_link(), rk_link_is_external(), rk_whatsapp_url()
   Support/FlyerImage.php    helper unggah/hapus gambar Kabar
@@ -277,12 +292,12 @@ resources/
     atelier/                stage, wheel, tray, receipt, partials/*
     cabinet/                stage, partials/*
     checkout/               receipt-page.blade.php
-    buyer/                  dashboard.blade.php (Panel Pembeli)
+    buyer/                  dashboard.blade.php (Panel Pembeli), auth/{layout,login,register}.blade.php
     kabar/                  show.blade.php + partials/{card,section,item}.blade.php (Kabar & Brosur Mingguan)
     admin/                  login, dashboard, orders/*, fabrics/*, garments/*, promos/*, settings/*,
                             flyer/* (index, cards/form, sections/*, items/form)
 database/
-  migrations/               13 migrasi
+  migrations/               15 migrasi
   seeders/                  CatalogSeeder, PromoAndSettingSeeder, AdminUserSeeder, FlyerSeeder
 tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest, KabarTest
 ```
@@ -312,7 +327,7 @@ Mencakup:
 - **`PricingApiTest`** — katalog publik, kutipan atelier (paket, diskon, jasa jahit, addon, ongkir per kota), kutipan cabinet (6 gulungan, kurang dari 6, duplikat, paket ekonomis), validasi 422, serta endpoint cek promo (valid, salah mode, min belanja, plafon, kuota habis).
 - **`OrderCheckoutTest`** — checkout atelier & cabinet (`201`), penolakan cabinet belum 6 gulungan (`422`), harga dihitung ulang di server (nominal client diabaikan), kenaikan `used_count`, halaman nota digital `/nota/{order_code}` (JSON ekspor PNG, tombol WhatsApp/print, snapshot historis).
 - **`AdminAccessTest`** — tamu diarahkan ke login Panel Penjual, non-admin `403`, login/logout admin, seluruh halaman panel penjual, pembaruan status pesanan, pembaruan kain & busana (validasi, unggah/hapus foto), promo, pengaturan toko, header keamanan, serta memastikan alamat lama `/admin` dan panel internal pengembang tidak dapat ditemukan lewat rute publik.
-- **`BuyerPanelTest`** — Panel Pembeli dapat diakses publik, memuat koleksi wastra, form lacak pesanan (kode + nomor WhatsApp dengan normalisasi format nomor), penolakan nomor/kode salah tanpa membocorkan data, dan etalase publik tidak memajang alamat Panel Penjual.
+- **`BuyerPanelTest`** — tamu diarahkan ke login pembeli, pendaftaran akun baru (normalisasi nomor WhatsApp, hash kata sandi, validasi field & duplikat email/nomor), login/logout aman, kredensial admin ditolak di Panel Pembeli, pesanan yang dibuat saat masuk tertaut ke akun dan tampil di "Pesanan Anda" (pesanan tamu tidak ikut), pelacakan hanya untuk pesanan sendiri/pesanan tamu (pesanan akun lain dianggap tidak ditemukan), validasi form lacak, dan etalase publik menautkan ke halaman masuk pembeli tanpa memajang alamat Panel Penjual.
 - **`KabarTest`** — Halaman `/kabar` tampil dengan gambar kosong dan seluruh konten awal, tautan WhatsApp/Instagram/eksternal aman, unggah/ganti/hapus gambar hero & kartu, validasi unggahan, CRUD kartu/bagian/item beserta urutan (`move`), gambar item, hapus beruntun (cascade) item saat bagian dihapus, filter tab kategori, format harga, isi cepat katalog, konten nonaktif tersembunyi dari publik, serta otorisasi tamu (redirect login) dan non-admin (`403`).
 
 ---

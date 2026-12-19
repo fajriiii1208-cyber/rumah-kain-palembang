@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Buyer;
 use App\Models\FlyerCard;
 use App\Models\FlyerItem;
 use App\Models\FlyerSection;
@@ -88,7 +89,15 @@ class KabarTest extends TestCase
             ->assertSee(route('kabar.show'), false)
             ->assertDontSee('/penjual', false);
 
-        $this->get('/pembeli')
+        $buyer = Buyer::query()->create([
+            'name' => 'Pembeli Kabar',
+            'email' => 'pembeli-kabar@example.test',
+            'phone' => '6281299001122',
+            'password' => 'RahasiaKuat123',
+        ]);
+
+        $this->actingAs($buyer, 'buyer')
+            ->get('/pembeli')
             ->assertOk()
             ->assertSee(route('kabar.show'), false)
             ->assertSee('Kabar &amp; Brosur Mingguan', false)

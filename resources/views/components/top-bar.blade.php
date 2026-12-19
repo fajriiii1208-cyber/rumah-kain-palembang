@@ -108,10 +108,10 @@
             </a>
 
             <a
-                href="{{ route('buyer.dashboard') }}"
+                href="{{ \Illuminate\Support\Facades\Auth::guard('buyer')->check() ? route('buyer.dashboard') : route('buyer.login') }}"
                 class="rk-icon-btn"
-                aria-label="Panel Pembeli"
-                title="Panel Pembeli"
+                aria-label="{{ \Illuminate\Support\Facades\Auth::guard('buyer')->check() ? 'Panel Pembeli' : 'Masuk Panel Pembeli' }}"
+                title="{{ \Illuminate\Support\Facades\Auth::guard('buyer')->check() ? 'Panel Pembeli' : 'Masuk Panel Pembeli' }}"
             >
                 <x-icon name="user" size="15" />
             </a>

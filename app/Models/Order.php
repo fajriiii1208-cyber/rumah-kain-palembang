@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
+        'buyer_id',
         'order_code',
         'mode',
         'status',
@@ -61,6 +62,11 @@ class Order extends Model
     public function scopeLatestFirst(Builder $query): Builder
     {
         return $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(Buyer::class);
     }
 
     public function promoCode(): BelongsTo

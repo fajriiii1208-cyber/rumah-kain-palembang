@@ -42,7 +42,7 @@ class OrderService
      *
      * @param  array<string, mixed>  $validated
      */
-    public function createOrder(array $validated): Order
+    public function createOrder(array $validated, ?int $buyerId = null): Order
     {
         $mode = (string) $validated['mode'];
         $deliveryMethod = (string) ($validated['delivery_method'] ?? ($mode === 'cabinet' ? 'pickup' : 'delivery'));
@@ -68,7 +68,7 @@ class OrderService
                 'promo_code' => $validated['promo_code'] ?? null,
             ];
 
-        return DB::transaction(function () use ($validated, $mode, $deliveryMethod, $city, $pricingPayload) {
+        return DB::transaction(function () use ($validated, $mode, $deliveryMethod, $city, $pricingPayload, $buyerId) {
             $quote = $mode === 'atelier'
                 ? $this->pricingService->quoteAtelier($pricingPayload)
                 : $this->pricingService->quoteCabinet($pricingPayload);
@@ -112,6 +112,7 @@ class OrderService
             }
 
             $order = Order::query()->create([
+                'buyer_id' => $buyerId,
                 'order_code' => $orderCode,
                 'mode' => $mode,
                 'status' => OrderStatus::PENDING->value,

@@ -14,6 +14,7 @@
 
 @section('title', 'Panel Pembeli — '.$storeName)
 @section('meta_description', 'Panel pembeli '.$storeName.': lacak pesanan, buka nota digital, dan mulai merancang wastra.')
+@section('meta_robots', 'noindex, nofollow')
 @section('body-class', 'rk-body antialiased')
 
 @push('head')
@@ -107,6 +108,34 @@
                 Pantau pesanan wastra Anda, buka kembali nota digital, lalu lanjutkan merancang busana atau menyusun hampers kapan saja.
             </p>
 
+            @if (! empty($buyer))
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e7c86e]/25 bg-white/5 px-4 py-3">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e7c86e]/15 text-[#e7c86e]">
+                            <x-icon name="user" size="16" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-[12.5px] font-black text-[#fbf0cf]">Masuk sebagai {{ $buyer->name }}</p>
+                            <p class="truncate text-[10.5px] text-[#e9d9b8]">{{ $buyer->email }} · {{ $buyer->phone }}</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ route('buyer.logout') }}">
+                        @csrf
+                        <button type="submit" class="brass-btn brass-btn--ghost brass-btn--sm">
+                            <x-icon name="log-out" size="14" />
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+            @if (session('status'))
+                <div class="mt-4 flex items-start gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-[12px] font-semibold text-emerald-100" role="status">
+                    <x-icon name="check-circle" size="15" class="mt-0.5 shrink-0 text-emerald-300" />
+                    <span>{{ session('status') }}</span>
+                </div>
+            @endif
+
             @if (! empty($settings['promo_banner_text']))
                 <p class="mt-4 inline-flex items-start gap-2 rounded-2xl border border-[#e7c86e]/30 bg-[#e7c86e]/10 px-4 py-2.5 text-[12px] font-semibold text-[#f3df9f]" role="note">
                     <x-icon name="sparkles" size="15" class="mt-0.5 shrink-0" />
@@ -153,7 +182,7 @@
                         <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a47b1f]">Lacak Pesanan</p>
                         <h2 id="bp-lacak-title" class="mt-1 text-2xl font-black text-[#3b0816]" style="font-family: var(--font-display);">Cek Status Pesanan</h2>
                         <p class="mt-1 text-[12px] leading-relaxed text-[#5b453d]">
-                            Masukkan kode pesanan (contoh <span class="font-mono-rk font-bold">RKP-202612-AB12</span>) dan nomor WhatsApp yang Anda pakai saat memesan.
+                            Untuk pesanan tamu, masukkan kode pesanan (contoh <span class="font-mono-rk font-bold">RKP-202612-AB12</span>) dan nomor WhatsApp yang Anda pakai saat memesan.
                         </p>
                     </div>
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#a47b1f]/30 bg-[#a47b1f]/10 text-[#5a0f24]">
@@ -273,81 +302,62 @@
                 @endif
             </section>
 
-            {{-- Pesanan di perangkat ini (tersimpan lokal di browser pembeli) --}}
+            {{-- Pesanan milik akun pembeli (tersimpan di server) --}}
             <section
                 class="bp-card rounded-[26px] p-5 sm:p-7"
-                aria-labelledby="bp-local-title"
-                x-data="{
-                    orders: [],
-                    init() {
-                        try {
-                            const raw = JSON.parse(localStorage.getItem('rk_buyer_orders') || '[]');
-                            this.orders = Array.isArray(raw) ? raw.filter((o) => o && o.code).slice(0, 20) : [];
-                        } catch (e) {
-                            this.orders = [];
-                        }
-                    },
-                    clear() {
-                        try { localStorage.removeItem('rk_buyer_orders'); } catch (e) {}
-                        this.orders = [];
-                    },
-                    formatDate(value) {
-                        try { return new Date(value).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; }
-                    },
-                    modeLabel(mode) {
-                        return mode === 'cabinet' ? 'Lemari Hampers' : 'Meja Rancang';
-                    }
-                }"
+                aria-labelledby="bp-orders-title"
             >
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a47b1f]">Riwayat Perangkat Ini</p>
-                        <h2 id="bp-local-title" class="mt-1 text-2xl font-black text-[#3b0816]" style="font-family: var(--font-display);">Pesanan Anda</h2>
-                        <p class="mt-1 text-[12px] leading-relaxed text-[#5b453d]">Pesanan yang dibuat dari browser ini tersimpan otomatis di perangkat Anda.</p>
+                        <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a47b1f]">Pesanan Akun</p>
+                        <h2 id="bp-orders-title" class="mt-1 text-2xl font-black text-[#3b0816]" style="font-family: var(--font-display);">Pesanan Anda</h2>
+                        <p class="mt-1 text-[12px] leading-relaxed text-[#5b453d]">Pesanan yang dibuat saat Anda masuk dengan akun ini tampil otomatis di sini.</p>
                     </div>
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#a47b1f]/30 bg-[#a47b1f]/10 text-[#5a0f24]">
                         <x-icon name="receipt" size="20" />
                     </span>
                 </div>
 
-                <div class="mt-5 space-y-2.5" x-show="orders.length > 0" x-cloak>
-                    <template x-for="(item, index) in orders" :key="item.code + '-' + index">
-                        <a
-                            :href="'/nota/' + encodeURIComponent(item.code)"
-                            class="flex items-center justify-between gap-3 rounded-2xl border border-[#5a0f24]/12 bg-white/70 px-3.5 py-3 transition hover:border-[#a47b1f]/50 hover:bg-white"
-                        >
-                            <span class="min-w-0">
-                                <span class="block truncate font-mono-rk text-[12.5px] font-black text-[#5a0f24]" x-text="item.code"></span>
-                                <span class="mt-0.5 block text-[10.5px] font-semibold text-[#8b746b]">
-                                    <span x-text="modeLabel(item.mode)"></span>
-                                    <span> · </span>
-                                    <span x-text="formatDate(item.created_at)"></span>
+                @if (($accountOrders ?? collect())->isNotEmpty())
+                    <div class="mt-5 space-y-2.5">
+                        @foreach ($accountOrders as $order)
+                            <a
+                                href="{{ route('receipt.show', $order->order_code) }}"
+                                class="flex items-center justify-between gap-3 rounded-2xl border border-[#5a0f24]/12 bg-white/70 px-3.5 py-3 transition hover:border-[#a47b1f]/50 hover:bg-white"
+                            >
+                                <span class="min-w-0">
+                                    <span class="block truncate font-mono-rk text-[12.5px] font-black text-[#5a0f24]">{{ $order->order_code }}</span>
+                                    <span class="mt-0.5 block text-[10.5px] font-semibold text-[#8b746b]">
+                                        {{ $order->mode->label() }}
+                                        <span> · </span>
+                                        <span>{{ $order->created_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
+                                    </span>
+                                    <span class="bp-chip mt-1.5">{{ $order->status->label() }}</span>
                                 </span>
-                            </span>
-                            <span class="flex shrink-0 items-center gap-2">
-                                <span class="font-mono-rk text-[11px] font-bold text-[#5b453d]" x-text="item.total || ''"></span>
-                                <x-icon name="chevron-right" size="15" class="text-[#a47b1f]" />
-                            </span>
+                                <span class="flex shrink-0 items-center gap-2">
+                                    <span class="font-mono-rk text-[11px] font-bold text-[#5b453d]">{{ format_idr((int) $order->grand_total) }}</span>
+                                    <x-icon name="chevron-right" size="15" class="text-[#a47b1f]" />
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+
+                    <p class="mt-3 text-[10.5px] leading-relaxed text-[#8b746b]">
+                        Pesanan tamu yang dibuat tanpa masuk akun tidak tercantum di sini. Gunakan form Lacak Pesanan dengan kode pesanan dan nomor WhatsApp pemesan.
+                    </p>
+                @else
+                    <div class="mt-5 rounded-2xl border border-dashed border-[#5a0f24]/20 bg-white/50 px-4 py-6 text-center">
+                        <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#5a0f24]/8 text-[#5a0f24]">
+                            <x-icon name="shopping-bag" size="19" />
+                        </span>
+                        <p class="mt-2 text-[12.5px] font-bold text-[#3b0816]">Belum ada pesanan di akun ini</p>
+                        <p class="mt-1 text-[11.5px] leading-relaxed text-[#5b453d]">Setelah checkout saat Anda masuk, pesanan akan otomatis muncul di sini beserta status terbarunya.</p>
+                        <a href="{{ route('home') }}" class="brass-btn brass-btn--gold brass-btn--sm mt-3">
+                            <x-icon name="store" size="14" />
+                            Mulai Belanja
                         </a>
-                    </template>
-
-                    <button type="button" class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#8b746b] underline decoration-dotted hover:text-[#5a0f24]" @click="clear()">
-                        <x-icon name="trash" size="13" />
-                        Bersihkan riwayat di perangkat ini
-                    </button>
-                </div>
-
-                <div class="mt-5 rounded-2xl border border-dashed border-[#5a0f24]/20 bg-white/50 px-4 py-6 text-center" x-show="orders.length === 0">
-                    <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#5a0f24]/8 text-[#5a0f24]">
-                        <x-icon name="shopping-bag" size="19" />
-                    </span>
-                    <p class="mt-2 text-[12.5px] font-bold text-[#3b0816]">Belum ada pesanan di perangkat ini</p>
-                    <p class="mt-1 text-[11.5px] leading-relaxed text-[#5b453d]">Setelah checkout berhasil, pesanan Anda akan muncul di sini. Untuk pesanan dari perangkat lain, gunakan form Lacak Pesanan.</p>
-                    <a href="{{ route('home') }}" class="brass-btn brass-btn--gold brass-btn--sm mt-3">
-                        <x-icon name="store" size="14" />
-                        Mulai Belanja
-                    </a>
-                </div>
+                    </div>
+                @endif
             </section>
         </div>
 

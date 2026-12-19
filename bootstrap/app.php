@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureBuyerAuthenticated;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'buyer.auth' => EnsureBuyerAuthenticated::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

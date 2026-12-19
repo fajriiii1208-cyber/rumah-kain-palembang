@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\GarmentController as AdminGarmentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PromoController as AdminPromoController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Buyer\AuthController as BuyerAuthController;
 use App\Http\Controllers\BuyerPanelController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalStudioController;
@@ -23,12 +24,24 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kabar', [KabarController::class, 'show'])->name('kabar.show');
 Route::get('/nota/{order_code}', [OrderReceiptController::class, 'show'])->name('receipt.show');
 
-// Panel Pembeli
+// Panel Pembeli (wajib login akun pembeli)
 Route::prefix('pembeli')->name('buyer.')->group(function () {
-    Route::get('/', [BuyerPanelController::class, 'index'])->name('dashboard');
-    Route::post('/lacak', [BuyerPanelController::class, 'track'])
-        ->middleware('throttle:20,1')
-        ->name('track');
+    Route::get('/login', [BuyerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [BuyerAuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login.submit');
+    Route::get('/daftar', [BuyerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/daftar', [BuyerAuthController::class, 'register'])
+        ->middleware('throttle:6,1')
+        ->name('register.submit');
+
+    Route::middleware('buyer.auth')->group(function () {
+        Route::get('/', [BuyerPanelController::class, 'index'])->name('dashboard');
+        Route::post('/lacak', [BuyerPanelController::class, 'track'])
+            ->middleware('throttle:20,1')
+            ->name('track');
+        Route::post('/logout', [BuyerAuthController::class, 'logout'])->name('logout');
+    });
 });
 
 // Panel Penjual (nama rute internal memakai awalan admin.*)
