@@ -56,6 +56,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login')->with('status', 'Anda telah keluar dari Panel Admin.');
+        return redirect()->route('admin.login')->with('status', 'Anda telah keluar dari Panel Penjual.');
     }
 }

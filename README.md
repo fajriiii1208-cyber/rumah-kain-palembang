@@ -1,6 +1,6 @@
 # RUMAH KAIN PALEMBANG — Atelier Wastra Interaktif
 
-Aplikasi web full-stack Laravel untuk **Rumah Kain Palembang**: konfigurator wastra interaktif dua mode dengan pengalaman taktil seperti butik fisik, nota digital resmi, integrasi WhatsApp, dan panel admin lengkap.
+Aplikasi web full-stack Laravel untuk **Rumah Kain Palembang**: konfigurator wastra interaktif dua mode dengan pengalaman taktil seperti butik fisik, nota digital resmi, integrasi WhatsApp, panel pembeli untuk melacak pesanan, dan panel penjual lengkap.
 
 - **Mode 1 — Meja Rancang Busana (`atelier`)**: roda pilihan vertikal, baki kayu-marun 6 kompartemen berperspektif, ilustrasi busana SVG prosedural, koreografi GSAP alat penempat kain, nota live berkode batang, animasi penutupan hardbox marun-emas, dan modal checkout.
 - **Mode 2 — Lemari Hampers (`cabinet`)**: lemari pajangan butik berbaut kuningan, jendela kaca reflektif dengan drum carousel 3-slot (9 gulungan kain), panel kontrol kenop & tuas tarik, counter LED `0/6 → 6/6`, baki 6 slot dengan fisika jatuh gravitasi, transisi ke meja butik malam, tutup kotak emas, lalu checkout paket.
@@ -16,7 +16,7 @@ Semua audio (7 cue) disintesis prosedural lewat Web Audio API — tanpa file MP3
 | Backend | PHP 8.4.1+ (diuji pada 8.4) · Laravel 13 · SQLite (skema portabel MySQL) |
 | Frontend | Blade · Alpine.js 3 + `@alpinejs/persist` · GSAP 3 · Tailwind CSS v4 (`@tailwindcss/vite`) · Vite · Lucide |
 | Database | 12 migrasi (11 tabel domain + `is_admin` pada `users`) · 11 model · seeder idempoten |
-| Keamanan | Middleware `SecurityHeaders`, middleware `admin`, rate limit API, `/dev/tokens` hanya `APP_ENV=local` |
+| Keamanan | Middleware `SecurityHeaders`, middleware `admin`, rate limit API, halaman panel penjual `noindex` |
 | Pengujian | PHPUnit (`PricingApiTest`, `OrderCheckoutTest`, `AdminAccessTest`) |
 
 ---
@@ -62,7 +62,9 @@ npm run build
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`. Login admin: `admin@rumahkainpalembang.test` / `RumahKain#2026`.
+Buka `http://127.0.0.1:8000`. Ada dua panel:
+- **Panel Pembeli** — `http://127.0.0.1:8000/pembeli` (lacak pesanan, riwayat pesanan perangkat, koleksi wastra)
+- **Panel Penjual** — `http://127.0.0.1:8000/penjual` (login: `admin@rumahkainpalembang.test` / `RumahKain#2026`)
 
 > Jika `php` di terminal masih versi lama (mis. XAMPP 8.2), panggil PHP 8.4 secara eksplisit. Contoh di Windows dengan Laravel Herd: `& "$env:USERPROFILE\.config\herd\bin\php84.bat" artisan serve`.
 
@@ -112,7 +114,7 @@ Seluruh nominal ongkir & akun admin default dapat diubah melalui `config/rumahka
 
 | Peran | Email | Kata sandi |
 | --- | --- | --- |
-| Admin | `admin@rumahkainpalembang.test` | `RumahKain#2026` |
+| Penjual (admin) | `admin@rumahkainpalembang.test` | `RumahKain#2026` |
 
 Data seeder (dijalankan ulang dengan aman memakai `updateOrCreate`/`firstOrCreate`):
 
@@ -136,7 +138,15 @@ Kode promo bawaan (berlaku pada 17 Desember 2026):
 | --- | --- | --- | --- |
 | GET | `/` | `home` | Etalase interaktif (katalog di-hydrate via `window.__RK_CATALOG__`) |
 | GET | `/nota/{order_code}` | `receipt.show` | Nota digital publik permanen + tombol WhatsApp, Cetak, Unduh PNG |
-| GET | `/dev/tokens` | `dev.tokens` | Lembar inspeksi design token & 7 cue audio (hanya `APP_ENV=local`, selain itu 404) |
+
+### Panel Pembeli (`/pembeli`, publik tanpa login)
+
+| Metode | URI | Nama | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/pembeli` | `buyer.dashboard` | Ruang pembeli: pintasan Meja Rancang & Lemari Hampers, lacak pesanan, riwayat pesanan di perangkat ini (`localStorage`), koleksi wastra pilihan |
+| POST | `/pembeli/lacak` | `buyer.track` | Lacak pesanan dengan **kode pesanan + nomor WhatsApp pemesan** (throttle 20/menit; pesan gagal seragam agar tidak membocorkan data) |
+
+Pesanan yang berhasil dibuat lewat etalase otomatis dicatat di `localStorage` browser pembeli (`rk_buyer_orders`) sehingga muncul di bagian "Pesanan Anda" pada Panel Pembeli. Etalase publik hanya menautkan ke Panel Pembeli; alamat Panel Penjual tidak dipromosikan di halaman publik.
 
 ### API JSON
 
@@ -151,25 +161,25 @@ Kode promo bawaan (berlaku pada 17 Desember 2026):
 
 Rate limit: 60 permintaan/menit untuk endpoint kutipan & promo, 15 permintaan/menit untuk pembuatan pesanan.
 
-### Panel Admin (`/admin`, wajib login `is_admin`)
+### Panel Penjual (`/penjual`, wajib login `is_admin`)
 
 | Metode | URI | Nama |
 | --- | --- | --- |
-| GET/POST | `/admin/login` | `admin.login`, `admin.login.submit` (throttle 10/menit) |
-| POST | `/admin/logout` | `admin.logout` |
-| GET | `/admin` | `admin.dashboard` |
-| GET | `/admin/orders` · `/admin/orders/{order}` | `admin.orders.index`, `admin.orders.show` |
-| PATCH | `/admin/orders/{order}/status` | `admin.orders.status` |
-| GET | `/admin/fabrics` · `/admin/fabrics/{fabric}/edit` | `admin.fabrics.index`, `admin.fabrics.edit` |
-| PUT | `/admin/fabrics/{fabric}` | `admin.fabrics.update` (termasuk unggah/hapus foto) |
-| GET | `/admin/garments` · `/admin/garments/{garment}/edit` | `admin.garments.index`, `admin.garments.edit` |
-| PUT | `/admin/garments/{garment}` | `admin.garments.update` (termasuk unggah/hapus foto) |
-| GET | `/admin/promos` | `admin.promos.index` |
-| PUT | `/admin/promos/{promo}` | `admin.promos.update` |
-| GET | `/admin/settings` | `admin.settings.index` |
-| PUT | `/admin/settings` | `admin.settings.update` |
+| GET/POST | `/penjual/login` | `admin.login`, `admin.login.submit` (throttle 10/menit) |
+| POST | `/penjual/logout` | `admin.logout` |
+| GET | `/penjual` | `admin.dashboard` |
+| GET | `/penjual/orders` · `/penjual/orders/{order}` | `admin.orders.index`, `admin.orders.show` |
+| PATCH | `/penjual/orders/{order}/status` | `admin.orders.status` |
+| GET | `/penjual/fabrics` · `/penjual/fabrics/{fabric}/edit` | `admin.fabrics.index`, `admin.fabrics.edit` |
+| PUT | `/penjual/fabrics/{fabric}` | `admin.fabrics.update` (termasuk unggah/hapus foto) |
+| GET | `/penjual/garments` · `/penjual/garments/{garment}/edit` | `admin.garments.index`, `admin.garments.edit` |
+| PUT | `/penjual/garments/{garment}` | `admin.garments.update` (termasuk unggah/hapus foto) |
+| GET | `/penjual/promos` | `admin.promos.index` |
+| PUT | `/penjual/promos/{promo}` | `admin.promos.update` |
+| GET | `/penjual/settings` | `admin.settings.index` |
+| PUT | `/penjual/settings` | `admin.settings.update` |
 
-Semua rute memakai controller class (tanpa closure) sehingga aman untuk `route:cache`.
+Semua rute memakai controller class (tanpa closure) sehingga aman untuk `route:cache`. Semua alamat lain (termasuk alamat lama `/admin`) ditangani fallback `InternalStudioController` yang mengembalikan `404`.
 
 ---
 
@@ -229,8 +239,8 @@ total_meters         = round((base_meters_busana + extra_meters_panel) × meter_
 app/
   Enums/                    OrderMode, OrderStatus, DeliveryMethod, DiscountType, GarmentCategory
   Http/Controllers/Api/     CatalogController, QuoteController, PromoController, OrderController, HealthController
-  Http/Controllers/Admin/   Auth, Dashboard, Order, Fabric, Garment, Promo, Setting
-  Http/Controllers/         HomeController, OrderReceiptController, DevTokenController
+  Http/Controllers/Admin/   Auth, Dashboard, Order, Fabric, Garment, Promo, Setting (Panel Penjual)
+  Http/Controllers/         HomeController, OrderReceiptController, BuyerPanelController, InternalStudioController
   Http/Middleware/          EnsureUserIsAdmin, SecurityHeaders
   Http/Requests/Api/        AtelierQuoteRequest, CabinetQuoteRequest, PromoCheckRequest, StoreOrderRequest
   Http/Resources/           7 resource katalog (field terformat)
@@ -250,12 +260,12 @@ resources/
     atelier/                stage, wheel, tray, receipt, partials/*
     cabinet/                stage, partials/*
     checkout/               receipt-page.blade.php
+    buyer/                  dashboard.blade.php (Panel Pembeli)
     admin/                  login, dashboard, orders/*, fabrics/*, garments/*, promos/*, settings/*
-    dev/tokens.blade.php
 database/
   migrations/               12 migrasi
   seeders/                  CatalogSeeder, PromoAndSettingSeeder, AdminUserSeeder
-tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest
+tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest
 ```
 
 ### Mesin State Frontend (`resources/js/core/store.js`)
@@ -268,7 +278,7 @@ tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest
 
 `tick` · `fabric_place` · `lever_pull` · `roll_drop` · `lid_close` · `stamp` · `checkout_chime`
 
-Preferensi senyap disimpan di `localStorage` (`rk_audio_muted`); tombol uji tersedia di `/dev/tokens` (lokal).
+Preferensi senyap disimpan di `localStorage` (`rk_audio_muted`).
 
 ---
 
@@ -282,7 +292,8 @@ Mencakup:
 
 - **`PricingApiTest`** — katalog publik, kutipan atelier (paket, diskon, jasa jahit, addon, ongkir per kota), kutipan cabinet (6 gulungan, kurang dari 6, duplikat, paket ekonomis), validasi 422, serta endpoint cek promo (valid, salah mode, min belanja, plafon, kuota habis).
 - **`OrderCheckoutTest`** — checkout atelier & cabinet (`201`), penolakan cabinet belum 6 gulungan (`422`), harga dihitung ulang di server (nominal client diabaikan), kenaikan `used_count`, halaman nota digital `/nota/{order_code}` (JSON ekspor PNG, tombol WhatsApp/print, snapshot historis).
-- **`AdminAccessTest`** — tamu diarahkan ke login, non-admin `403`, login/logout admin, seluruh halaman admin, pembaruan status pesanan, pembaruan kain & busana (validasi, unggah/hapus foto), promo, pengaturan toko, header keamanan, `/dev/tokens` hanya untuk `APP_ENV=local`.
+- **`AdminAccessTest`** — tamu diarahkan ke login Panel Penjual, non-admin `403`, login/logout admin, seluruh halaman panel penjual, pembaruan status pesanan, pembaruan kain & busana (validasi, unggah/hapus foto), promo, pengaturan toko, header keamanan, serta memastikan alamat lama `/admin` dan panel internal pengembang tidak dapat ditemukan lewat rute publik.
+- **`BuyerPanelTest`** — Panel Pembeli dapat diakses publik, memuat koleksi wastra, form lacak pesanan (kode + nomor WhatsApp dengan normalisasi format nomor), penolakan nomor/kode salah tanpa membocorkan data, dan etalase publik tidak memajang alamat Panel Penjual.
 
 ---
 
@@ -300,7 +311,7 @@ Checklist produksi:
 1. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`.
 2. Jalankan `php artisan migrate --force --seed` (atau tanpa seed di produksi), `php artisan storage:link`.
 3. Pastikan `storage/` dan `bootstrap/cache/` dapat ditulis; arahkan document root web server ke folder `public/`.
-4. Halaman `/dev/tokens` otomatis mengembalikan `404` di luar `APP_ENV=local`.
+4. Jalankan `composer prod:cache` (atau `php artisan optimize`) agar konfigurasi, rute, dan view ter-cache di produksi.
 5. Atur `RK_ADMIN_EMAIL` / `RK_ADMIN_PASSWORD` sebelum menjalankan `AdminUserSeeder`; ganti kata sandi admin default.
 6. Header keamanan (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) aktif untuk semua respons.
 

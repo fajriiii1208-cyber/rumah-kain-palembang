@@ -17,6 +17,8 @@ const STORAGE = {
     cabinet: 'rk_cabinet_config',
 };
 
+const BUYER_ORDERS_KEY = 'rk_buyer_orders';
+
 const ATELIER_DEFAULTS = {
     garment_style_slug: 'sarimbit-resepsi-klasik',
     fabric_slug: 'songket-wa-gambir-jumputan',
@@ -79,6 +81,31 @@ function readJson(key) {
 
 function clone(value) {
     return JSON.parse(JSON.stringify(value));
+}
+
+/**
+ * Simpan ringkasan pesanan ke riwayat lokal pembeli (dibaca Panel Pembeli).
+ */
+function rememberBuyerOrder(data) {
+    if (!data || !data.order_code) {
+        return;
+    }
+
+    try {
+        const existing = readJson(BUYER_ORDERS_KEY);
+        const list = Array.isArray(existing) ? existing : [];
+        const entry = {
+            code: String(data.order_code),
+            total: String(data.grand_total_formatted || ''),
+            mode: String(data.mode || ''),
+            created_at: new Date().toISOString(),
+        };
+        const next = [entry, ...list.filter((item) => item && item.code !== entry.code)].slice(0, 20);
+
+        writeRaw(BUYER_ORDERS_KEY, JSON.stringify(next));
+    } catch {
+        /* riwayat lokal opsional: abaikan bila penyimpanan diblokir */
+    }
 }
 
 function slugSet(list) {
@@ -1094,6 +1121,7 @@ export function registerRkStore(Alpine) {
                 }
 
                 this.order.lastOrder = response.data;
+                rememberBuyerOrder(response.data);
                 window.rkAudio?.play?.('checkout_chime');
                 this.showToast('Pesanan berhasil dibuat. Membuka nota digital…', 'success', 3000);
                 window.location.href = response.data.receipt_url;
@@ -1159,6 +1187,7 @@ export function registerRkStore(Alpine) {
                 }
 
                 this.order.lastOrder = response.data;
+                rememberBuyerOrder(response.data);
                 window.rkAudio?.play?.('checkout_chime');
                 this.showToast('Pesanan berhasil dibuat. Membuka nota digital…', 'success', 3000);
                 window.location.href = response.data.receipt_url;

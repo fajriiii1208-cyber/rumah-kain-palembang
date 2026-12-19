@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2a0712">
-    <title>Masuk Panel Admin — Rumah Kain Palembang</title>
+    <title>Masuk Panel Penjual â€” Rumah Kain Palembang</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 13v20c0 14-11 23.5-26 29C17 56.5 6 47 6 33V13L32 3Z' fill='%232a0712' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M32 16 46 29H18L32 16Z' fill='%23e7c86e'/%3E%3C/svg%3E">
 
@@ -38,7 +38,7 @@
             <div class="mb-6 flex flex-col items-center text-center">
                 <x-brand-logo size="lg" />
                 <p class="mt-3 text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#e7c86e]">Rumah Kain Palembang</p>
-                <h1 class="mt-1 text-3xl font-black text-[#fbf0cf]" style="font-family: var(--font-display);">Panel Admin</h1>
+                <h1 class="mt-1 text-3xl font-black text-[#fbf0cf]" style="font-family: var(--font-display);">Panel Penjual</h1>
             </div>
 
             <div class="admin-login-card rounded-[26px] p-6 sm:p-7">
@@ -85,7 +85,7 @@
                             name="password"
                             required
                             autocomplete="current-password"
-                            placeholder="••••••••••"
+                            placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                             class="rk-input @error('password') !border-red-500 @enderror"
                         >
                     </div>
@@ -97,7 +97,7 @@
 
                     <button type="submit" class="brass-btn brass-btn--gold brass-btn--lg brass-btn--block rk-btn-press">
                         <x-icon name="lock" size="16" />
-                        Masuk ke Panel Admin
+                        Masuk ke Panel Penjual
                     </button>
                 </form>
 

@@ -99,12 +99,12 @@
             </button>
 
             <a
-                href="{{ url('/admin') }}"
-                class="rk-icon-btn hidden md:inline-flex"
-                aria-label="Panel Admin"
-                title="Panel Admin"
+                href="{{ route('buyer.dashboard') }}"
+                class="rk-icon-btn"
+                aria-label="Panel Pembeli"
+                title="Panel Pembeli"
             >
-                <x-icon name="lock" size="14" />
+                <x-icon name="user" size="15" />
             </a>
         </div>
     </div>

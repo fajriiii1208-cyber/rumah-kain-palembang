@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2a0712">
-    <title>@yield('title', 'Panel Admin') — Rumah Kain Palembang</title>
+    <title>@yield('title', 'Panel Penjual') â€” Rumah Kain Palembang</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 13v20c0 14-11 23.5-26 29C17 56.5 6 47 6 33V13L32 3Z' fill='%232a0712' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M32 16 46 29H18L32 16Z' fill='%23e7c86e'/%3E%3C/svg%3E">
 
@@ -96,7 +96,7 @@
                 <x-brand-logo size="md" />
                 <div class="min-w-0 leading-tight">
                     <p class="text-[17px] font-black text-[#fbf0cf]" style="font-family: var(--font-display);">Rumah Kain</p>
-                    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7c86e]">Panel Admin</p>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7c86e]">Panel Penjual</p>
                 </div>
             </div>
 
@@ -134,7 +134,7 @@
                     </div>
                     <form method="POST" action="{{ route('admin.logout') }}">
                         @csrf
-                        <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7c86e]/30 text-[#f3df9f] hover:bg-white/10" title="Keluar" aria-label="Keluar dari Panel Admin">
+                        <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7c86e]/30 text-[#f3df9f] hover:bg-white/10" title="Keluar" aria-label="Keluar dari Panel Penjual">
                             <x-icon name="log-out" size="14" />
                         </button>
                     </form>
@@ -157,7 +157,7 @@
                     <x-icon name="menu" size="18" />
                 </button>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a47b1f]">@yield('eyebrow', 'Panel Admin')</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a47b1f]">@yield('eyebrow', 'Panel Penjual')</p>
                     <h1 class="truncate text-xl font-black text-[#3b0816] lg:text-2xl" style="font-family: var(--font-display);">@yield('title', 'Dasbor')</h1>
                 </div>
                 @yield('header-actions')
@@ -188,7 +188,7 @@
             </main>
 
             <footer class="border-t border-[#5a0f24]/10 px-4 py-4 text-center text-[11px] text-[#8b746b] lg:px-8">
-                Rumah Kain Palembang · Panel Pengelolaan Katalog &amp; Pesanan
+                Rumah Kain Palembang Â· Panel Pengelolaan Katalog &amp; Pesanan
             </footer>
         </div>
     </div>

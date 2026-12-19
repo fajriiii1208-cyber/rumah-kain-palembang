@@ -7,17 +7,26 @@ use App\Http\Controllers\Admin\GarmentController as AdminGarmentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PromoController as AdminPromoController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
-use App\Http\Controllers\DevTokenController;
+use App\Http\Controllers\BuyerPanelController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InternalStudioController;
 use App\Http\Controllers\OrderReceiptController;
 use Illuminate\Support\Facades\Route;
 
+// Etalase publik & nota digital
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/dev/tokens', [DevTokenController::class, 'index'])->name('dev.tokens');
 Route::get('/nota/{order_code}', [OrderReceiptController::class, 'show'])->name('receipt.show');
 
-// Panel Admin
-Route::prefix('admin')->name('admin.')->group(function () {
+// Panel Pembeli
+Route::prefix('pembeli')->name('buyer.')->group(function () {
+    Route::get('/', [BuyerPanelController::class, 'index'])->name('dashboard');
+    Route::post('/lacak', [BuyerPanelController::class, 'track'])
+        ->middleware('throttle:20,1')
+        ->name('track');
+});
+
+// Panel Penjual (nama rute internal memakai awalan admin.*)
+Route::prefix('penjual')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 
@@ -45,3 +54,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
     });
 });
+
+// Semua alamat lain ditangani di sini: 404 biasa, kecuali panel internal
+// pengembang yang hanya aktif di APP_ENV=local dengan path rahasia dari .env.
+Route::fallback(InternalStudioController::class);

@@ -26,7 +26,7 @@ enum OrderStatus: string
     }
 
     /**
-     * Nama token warna semantik untuk badge status di UI & Panel Admin.
+     * Nama token warna semantik untuk badge status di UI & Panel Penjual.
      */
     public function badgeColor(): string
     {

@@ -58,13 +58,13 @@ class AdminAccessTest extends TestCase
 
     public function test_tamu_yang_belum_masuk_diarahkan_ke_halaman_login_admin(): void
     {
-        foreach (['/admin', '/admin/orders', '/admin/fabrics', '/admin/garments', '/admin/promos', '/admin/settings'] as $url) {
+        foreach (['/penjual', '/penjual/orders', '/penjual/fabrics', '/penjual/garments', '/penjual/promos', '/penjual/settings'] as $url) {
             $this->get($url)->assertRedirect(route('admin.login'));
         }
 
-        $this->get('/admin/login')
+        $this->get('/penjual/login')
             ->assertOk()
-            ->assertSee('Panel Admin')
+            ->assertSee('Panel Penjual')
             ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
             ->assertSee('name="remember"', false)
@@ -81,27 +81,27 @@ class AdminAccessTest extends TestCase
         ]);
 
         // Kredensial benar tetapi bukan admin tetap ditolak saat login admin.
-        $this->post('/admin/login', [
+        $this->post('/penjual/login', [
             'email' => 'pelanggan@example.test',
             'password' => 'RahasiaSekali123',
         ])->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $this->actingAs($customer)->get('/admin')->assertForbidden();
-        $this->actingAs($customer)->get('/admin/orders')->assertForbidden();
-        $this->actingAs($customer)->get('/admin/fabrics')->assertForbidden();
-        $this->actingAs($customer)->put('/admin/settings', [])->assertForbidden();
+        $this->actingAs($customer)->get('/penjual')->assertForbidden();
+        $this->actingAs($customer)->get('/penjual/orders')->assertForbidden();
+        $this->actingAs($customer)->get('/penjual/fabrics')->assertForbidden();
+        $this->actingAs($customer)->put('/penjual/settings', [])->assertForbidden();
     }
 
     public function test_admin_bisa_login_dan_logout(): void
     {
-        $this->post('/admin/login', [
+        $this->post('/penjual/login', [
             'email' => config('rumahkain.admin_email'),
             'password' => 'kata-sandi-salah',
         ])->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $this->post('/admin/login', [
+        $this->post('/penjual/login', [
             'email' => config('rumahkain.admin_email'),
             'password' => config('rumahkain.admin_password'),
             'remember' => '1',
@@ -110,17 +110,17 @@ class AdminAccessTest extends TestCase
         $this->assertAuthenticatedAs($this->admin());
 
         // Sudah login sebagai admin → halaman login dialihkan ke dasbor.
-        $this->get('/admin/login')->assertRedirect(route('admin.dashboard'));
+        $this->get('/penjual/login')->assertRedirect(route('admin.dashboard'));
 
-        $this->get('/admin')
+        $this->get('/penjual')
             ->assertOk()
             ->assertSee('Dasbor')
             ->assertSee('Total Pesanan')
             ->assertSee('Estimasi Pendapatan');
 
-        $this->post('/admin/logout')->assertRedirect(route('admin.login'));
+        $this->post('/penjual/logout')->assertRedirect(route('admin.login'));
         $this->assertGuest();
-        $this->get('/admin')->assertRedirect(route('admin.login'));
+        $this->get('/penjual')->assertRedirect(route('admin.login'));
     }
 
     public function test_semua_halaman_admin_utama_dapat_diakses_admin(): void
@@ -133,24 +133,24 @@ class AdminAccessTest extends TestCase
 
         $this->actingAs($admin);
 
-        $this->get('/admin')->assertOk()->assertSee('Pesanan Terbaru')->assertSee($order->order_code);
+        $this->get('/penjual')->assertOk()->assertSee('Pesanan Terbaru')->assertSee($order->order_code);
 
-        $this->get('/admin/orders')->assertOk()->assertSee($order->order_code)->assertSee('Siti Rahma');
-        $this->get('/admin/orders?status=pending')->assertOk()->assertSee($order->order_code);
-        $this->get('/admin/orders?status=completed')->assertOk()->assertSee('Tidak ada pesanan pada filter ini');
-        $this->get('/admin/orders/'.$order->id)->assertOk()
+        $this->get('/penjual/orders')->assertOk()->assertSee($order->order_code)->assertSee('Siti Rahma');
+        $this->get('/penjual/orders?status=pending')->assertOk()->assertSee($order->order_code);
+        $this->get('/penjual/orders?status=completed')->assertOk()->assertSee('Tidak ada pesanan pada filter ini');
+        $this->get('/penjual/orders/'.$order->id)->assertOk()
             ->assertSee($order->order_code)
             ->assertSee('Jaket Kasual Pria Panel Tenun')
             ->assertSee('Rp424.500')
             ->assertSee('AKHIRTAHUN')
             ->assertSee('/nota/'.$order->order_code, false);
 
-        $this->get('/admin/fabrics')->assertOk()->assertSee($fabric->name)->assertSee($fabric->sku);
-        $this->get('/admin/fabrics/'.$fabric->id.'/edit')->assertOk()->assertSee($fabric->name)->assertSee('name="price_per_piece"', false);
-        $this->get('/admin/garments')->assertOk()->assertSee($garment->name);
-        $this->get('/admin/garments/'.$garment->id.'/edit')->assertOk()->assertSee($garment->name)->assertSee('name="base_price"', false);
-        $this->get('/admin/promos')->assertOk()->assertSee('AKHIRTAHUN')->assertSee('HAMPERS75')->assertSee('SARIMBIT50');
-        $this->get('/admin/settings')->assertOk()->assertSee('Pengaturan Toko')->assertSee('Rumah Kain Palembang');
+        $this->get('/penjual/fabrics')->assertOk()->assertSee($fabric->name)->assertSee($fabric->sku);
+        $this->get('/penjual/fabrics/'.$fabric->id.'/edit')->assertOk()->assertSee($fabric->name)->assertSee('name="price_per_piece"', false);
+        $this->get('/penjual/garments')->assertOk()->assertSee($garment->name);
+        $this->get('/penjual/garments/'.$garment->id.'/edit')->assertOk()->assertSee($garment->name)->assertSee('name="base_price"', false);
+        $this->get('/penjual/promos')->assertOk()->assertSee('AKHIRTAHUN')->assertSee('HAMPERS75')->assertSee('SARIMBIT50');
+        $this->get('/penjual/settings')->assertOk()->assertSee('Pengaturan Toko')->assertSee('Rumah Kain Palembang');
     }
 
     public function test_admin_dapat_memperbarui_status_pesanan_dan_nota_publik_ikut_berubah(): void
@@ -160,17 +160,17 @@ class AdminAccessTest extends TestCase
 
         $this->actingAs($this->admin());
 
-        $this->from('/admin/orders/'.$order->id)
-            ->patch('/admin/orders/'.$order->id.'/status', ['status' => 'confirmed'])
-            ->assertRedirect('/admin/orders/'.$order->id)
+        $this->from('/penjual/orders/'.$order->id)
+            ->patch('/penjual/orders/'.$order->id.'/status', ['status' => 'confirmed'])
+            ->assertRedirect('/penjual/orders/'.$order->id)
             ->assertSessionHas('status');
 
         $this->assertSame(OrderStatus::CONFIRMED, $order->fresh()->status);
 
         $this->get('/nota/'.$order->order_code)->assertOk()->assertSee('Dikonfirmasi');
 
-        $this->from('/admin/orders/'.$order->id)
-            ->patch('/admin/orders/'.$order->id.'/status', ['status' => 'status-ngawur'])
+        $this->from('/penjual/orders/'.$order->id)
+            ->patch('/penjual/orders/'.$order->id.'/status', ['status' => 'status-ngawur'])
             ->assertSessionHasErrors('status');
 
         $this->assertSame(OrderStatus::CONFIRMED, $order->fresh()->status);
@@ -195,7 +195,7 @@ class AdminAccessTest extends TestCase
             'is_featured' => '1',
         ];
 
-        $this->put('/admin/fabrics/'.$fabric->id, $payload)
+        $this->put('/penjual/fabrics/'.$fabric->id, $payload)
             ->assertRedirect(route('admin.fabrics.edit', $fabric))
             ->assertSessionHas('status');
 
@@ -211,7 +211,7 @@ class AdminAccessTest extends TestCase
         $this->assertTrue($fabric->is_featured);
 
         // Unggah foto baru
-        $this->put('/admin/fabrics/'.$fabric->id, array_merge($payload, [
+        $this->put('/penjual/fabrics/'.$fabric->id, array_merge($payload, [
             'image' => UploadedFile::fake()->image('kain-baru.jpg', 400, 300),
         ]))->assertRedirect(route('admin.fabrics.edit', $fabric));
 
@@ -222,7 +222,7 @@ class AdminAccessTest extends TestCase
         Storage::disk('public')->assertExists($storedPath);
 
         // Hapus foto
-        $this->put('/admin/fabrics/'.$fabric->id, array_merge($payload, [
+        $this->put('/penjual/fabrics/'.$fabric->id, array_merge($payload, [
             'remove_image' => '1',
         ]))->assertRedirect(route('admin.fabrics.edit', $fabric));
 
@@ -235,8 +235,8 @@ class AdminAccessTest extends TestCase
         $fabric = Fabric::query()->firstOrFail();
         $this->actingAs($this->admin());
 
-        $this->from('/admin/fabrics/'.$fabric->id.'/edit')
-            ->put('/admin/fabrics/'.$fabric->id, [
+        $this->from('/penjual/fabrics/'.$fabric->id.'/edit')
+            ->put('/penjual/fabrics/'.$fabric->id, [
                 'name' => '',
                 'price_per_piece' => -10,
                 'price_addon_atelier' => 'gratis',
@@ -254,7 +254,7 @@ class AdminAccessTest extends TestCase
         $garment = GarmentStyle::query()->where('slug', 'jaket-tenun-kasual')->firstOrFail();
         $this->actingAs($this->admin());
 
-        $this->put('/admin/garments/'.$garment->id, [
+        $this->put('/penjual/garments/'.$garment->id, [
             'name' => 'Jaket Tenun Kasual Revisi',
             'base_price' => 399000,
             'base_meters' => 2.5,
@@ -275,8 +275,8 @@ class AdminAccessTest extends TestCase
         $this->assertTrue($garment->is_active);
         $this->assertFalse($garment->is_featured);
 
-        $this->from('/admin/garments/'.$garment->id.'/edit')
-            ->put('/admin/garments/'.$garment->id, [
+        $this->from('/penjual/garments/'.$garment->id.'/edit')
+            ->put('/penjual/garments/'.$garment->id, [
                 'name' => 'Model',
                 'base_price' => 100000,
                 'base_meters' => 0.1,
@@ -293,7 +293,7 @@ class AdminAccessTest extends TestCase
         $promo = PromoCode::query()->where('code', 'AKHIRTAHUN')->firstOrFail();
         $this->actingAs($this->admin());
 
-        $this->put('/admin/promos/'.$promo->id, [
+        $this->put('/penjual/promos/'.$promo->id, [
             'title' => 'Diskon Akhir Tahun 15%',
             'description' => 'Potongan spesial akhir tahun untuk semua wastra.',
             'discount_type' => 'percent',
@@ -316,8 +316,8 @@ class AdminAccessTest extends TestCase
         $this->assertTrue($promo->is_active);
 
         // Tanggal berakhir sebelum tanggal mulai ditolak.
-        $this->from('/admin/promos')
-            ->put('/admin/promos/'.$promo->id, [
+        $this->from('/penjual/promos')
+            ->put('/penjual/promos/'.$promo->id, [
                 'title' => 'Promo Salah Tanggal',
                 'description' => 'Deskripsi.',
                 'discount_type' => 'fixed',
@@ -333,7 +333,7 @@ class AdminAccessTest extends TestCase
         $this->assertSame('Diskon Akhir Tahun 15%', $promo->fresh()->title);
 
         // Pengaturan toko
-        $this->put('/admin/settings', [
+        $this->put('/penjual/settings', [
             'store_name' => 'Rumah Kain Palembang Heritage',
             'instagram_handle' => '@rumahkain.palembang',
             'whatsapp_number' => '62812-9999-8888',
@@ -349,8 +349,8 @@ class AdminAccessTest extends TestCase
         $this->assertSame('Jl. Sudirman No. 88, Palembang', StoreSetting::getValue('pickup_address'));
         $this->assertSame('Promo akhir tahun sedang berlangsung', StoreSetting::getValue('promo_banner_text'));
 
-        $this->from('/admin/settings')
-            ->put('/admin/settings', [
+        $this->from('/penjual/settings')
+            ->put('/penjual/settings', [
                 'store_name' => 'Toko',
                 'instagram_handle' => '@toko',
                 'whatsapp_number' => 'bukan-nomor',
@@ -382,23 +382,40 @@ class AdminAccessTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
-    public function test_halaman_dev_tokens_hanya_dapat_diakses_saat_app_env_local(): void
+    public function test_panel_internal_pengembang_tidak_dapat_ditemukan_lewat_rute_publik(): void
     {
-        // Lingkungan pengujian (testing) bukan local → 404.
-        $this->get('/dev/tokens')->assertNotFound();
-
+        // Alamat lama & tebakan umum selalu 404, bahkan saat APP_ENV=local.
         $this->app['env'] = 'local';
 
-        $this->get('/dev/tokens')
+        foreach (['/dev/tokens', '/dev', '/admin', '/panel-dev', '/internal'] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+
+        // Tanpa rahasia di .env, panel internal tidak pernah aktif.
+        config(['rumahkain.internal_secret_path' => null]);
+        $this->get('/studio/rahasia-uji')->assertNotFound();
+
+        // Rahasia benar tetapi APP_ENV bukan local → tetap 404.
+        config(['rumahkain.internal_secret_path' => 'studio/rahasia-uji']);
+        $this->app['env'] = 'production';
+        $this->get('/studio/rahasia-uji')->assertNotFound();
+
+        // Hanya saat local + path rahasia cocok → tampil, dengan header noindex.
+        $this->app['env'] = 'local';
+        $this->get('/studio/rahasia-uji')
             ->assertOk()
             ->assertSee('Inspeksi Design Tokens')
             ->assertSee('Uji Cue Audio')
+            ->assertSee('name="robots" content="noindex, nofollow, noarchive"', false)
             ->assertSee('data-audio-cue="tick"', false)
             ->assertSee('data-audio-cue="fabric_place"', false)
             ->assertSee('data-audio-cue="lever_pull"', false)
             ->assertSee('data-audio-cue="roll_drop"', false)
             ->assertSee('data-audio-cue="lid_close"', false)
             ->assertSee('data-audio-cue="stamp"', false)
-            ->assertSee('data-audio-cue="checkout_chime"', false);
+            ->assertSee('data-audio-cue="checkout_chime"', false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+
+        $this->get('/studio/rahasia-salah')->assertNotFound();
     }
 }

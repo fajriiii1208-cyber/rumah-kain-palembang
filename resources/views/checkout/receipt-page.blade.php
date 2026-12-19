@@ -77,10 +77,16 @@
     <div class="rk-receipt-page-shell">
         {{-- Tombol aksi (tidak tercetak) --}}
         <div class="rk-no-print flex flex-wrap items-center justify-between gap-2">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#e7c86e] hover:text-[#fbf0cf]">
-                <x-icon name="arrow-left" size="14" />
-                Kembali ke Atelier
-            </a>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#e7c86e] hover:text-[#fbf0cf]">
+                    <x-icon name="arrow-left" size="14" />
+                    Kembali ke Atelier
+                </a>
+                <a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#e7c86e] hover:text-[#fbf0cf]">
+                    <x-icon name="user" size="14" />
+                    Panel Pembeli
+                </a>
+            </div>
             <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7c86e]/70">Nota Resmi · {{ $order->order_code }}</span>
         </div>
 

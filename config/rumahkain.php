@@ -25,6 +25,15 @@ return [
     | Estimasi Ongkir (Rupiah bulat)
     |--------------------------------------------------------------------------
     */
+    /*
+    |--------------------------------------------------------------------------
+    | Panel Internal Pengembang (rahasia)
+    |--------------------------------------------------------------------------
+    | Diisi lewat .env lokal (RK_INTERNAL_SECRET_PATH). Tidak didaftarkan
+    | sebagai rute publik dan tidak pernah aktif di luar APP_ENV=local.
+    */
+    'internal_secret_path' => env('RK_INTERNAL_SECRET_PATH'),
+
     'shipping' => [
         'palembang' => 15000,
         'sumsel' => 25000,

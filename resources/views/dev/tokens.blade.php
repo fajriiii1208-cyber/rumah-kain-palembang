@@ -4,6 +4,7 @@
 @section('body-class', 'rk-body rk-tokens-body antialiased')
 
 @push('head')
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <style>
         body.rk-tokens-body {
             background:
@@ -93,7 +94,7 @@
                 <x-icon name="arrow-left" size="14" /> Etalase Publik
             </a>
             <a href="{{ route('admin.dashboard') }}" class="brass-btn brass-btn--dark brass-btn--sm">
-                <x-icon name="dashboard" size="14" /> Panel Admin
+                <x-icon name="dashboard" size="14" /> Panel Penjual
             </a>
         </div>
     </header>
