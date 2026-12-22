@@ -15,9 +15,9 @@ Semua audio (7 cue) disintesis prosedural lewat Web Audio API — tanpa file MP3
 | --- | --- |
 | Backend | PHP 8.4.1+ (diuji pada 8.4) · Laravel 13 · SQLite (skema portabel MySQL) |
 | Frontend | Blade · Alpine.js 3 + `@alpinejs/persist` · GSAP 3 · Tailwind CSS v4 (`@tailwindcss/vite`) · Vite · Lucide |
-| Database | 12 migrasi (11 tabel domain + `is_admin` pada `users`) · 11 model · seeder idempoten |
+| Database | 19 migrasi (11 tabel domain + `is_admin` pada `users`, Kabar, pembeli, pembersihan katalog contoh) · model domain + `User`/`Buyer` · seeder idempoten |
 | Keamanan | Middleware `SecurityHeaders`, middleware `admin`, rate limit API, halaman panel penjual `noindex` |
-| Pengujian | PHPUnit (`PricingApiTest`, `OrderCheckoutTest`, `AdminAccessTest`) |
+| Pengujian | PHPUnit (`PricingApiTest`, `OrderCheckoutTest`, `AdminAccessTest`, `BuyerPanelTest`, `KabarTest`, `CatalogManagementTest`) |
 
 ---
 
@@ -89,7 +89,7 @@ git push -u origin fitur/nama-fitur        # lalu buka Pull Request di GitHub
 
 - Setelah `git pull`, jalankan `composer install` / `npm install` bila `composer.lock` / `package-lock.json` berubah, lalu `php artisan migrate`.
 - Jangan pernah commit `.env`, `database/database.sqlite`, atau data pribadi (sudah di-ignore oleh Git).
-- Jalankan pengujian sebelum push: `php artisan test` (35 tes).
+- Jalankan pengujian sebelum push: `php artisan test` (60 tes).
 
 ### Konfigurasi `.env` penting
 
@@ -121,7 +121,9 @@ Akun pembeli disimpan di tabel `buyers` terpisah dengan guard `buyer` (tidak ber
 
 Data seeder (dijalankan ulang dengan aman memakai `updateOrCreate`/`firstOrCreate`):
 
-- **6 model busana**, **9 kain wastra** (semuanya aktif di drum lemari), **6 warna pendamping**, **5 penempatan panel**, **4 paket pesanan**, **5 addon kemasan/aksesori/kartu**, **2 paket hampers** (`hampers-seragam-6` Rp1.450.000 dan `hampers-kado-6-ekonomis` Rp1.290.000), **3 kode promo**, **8 pengaturan toko**.
+- **Katalog kain & busana sengaja kosong secara bawaan** — penjual mengisi sendiri nama, harga, stok, foto, dan ilustrasinya lewat Panel Penjual → **Kain Wastra** & **Model Busana**.
+- Opsi struktural tetap terisi agar konfigurator siap dipakai: **6 warna pendamping**, **5 penempatan panel**, **4 paket pesanan**, **5 addon kemasan/aksesori/kartu**, **2 paket hampers** (`hampers-seragam-6` Rp1.450.000 dan `hampers-kado-6-ekonomis` Rp1.290.000), **3 kode promo**, **8 pengaturan toko**, serta konten awal halaman Kabar.
+- Migrasi `2026_12_22_000001_clear_demo_catalog_products` menghapus baris kain & busana contoh dari database lama. Untuk pengujian otomatis, data contoh disediakan terpisah oleh `DemoCatalogSeeder` (tidak dipanggil `DatabaseSeeder`).
 
 Kode promo bawaan (berlaku pada 17 Desember 2026):
 
@@ -187,10 +189,14 @@ Rate limit: 60 permintaan/menit untuk endpoint kutipan & promo, 15 permintaan/me
 | GET | `/penjual` | `admin.dashboard` |
 | GET | `/penjual/orders` · `/penjual/orders/{order}` | `admin.orders.index`, `admin.orders.show` |
 | PATCH | `/penjual/orders/{order}/status` | `admin.orders.status` |
-| GET | `/penjual/fabrics` · `/penjual/fabrics/{fabric}/edit` | `admin.fabrics.index`, `admin.fabrics.edit` |
+| GET | `/penjual/fabrics` · `/penjual/fabrics/create` · `/penjual/fabrics/{fabric}/edit` | `admin.fabrics.index`, `admin.fabrics.create`, `admin.fabrics.edit` |
+| POST | `/penjual/fabrics` | `admin.fabrics.store` (slug, SKU `RKP-KW-###`, dan label pendek otomatis) |
 | PUT | `/penjual/fabrics/{fabric}` | `admin.fabrics.update` (termasuk unggah/hapus foto) |
-| GET | `/penjual/garments` · `/penjual/garments/{garment}/edit` | `admin.garments.index`, `admin.garments.edit` |
+| DELETE | `/penjual/fabrics/{fabric}` | `admin.fabrics.destroy` (ikut menghapus foto tersimpan) |
+| GET | `/penjual/garments` · `/penjual/garments/create` · `/penjual/garments/{garment}/edit` | `admin.garments.index`, `admin.garments.create`, `admin.garments.edit` |
+| POST | `/penjual/garments` | `admin.garments.store` (slug & label pendek otomatis, ilustrasi SVG mengikuti kategori) |
 | PUT | `/penjual/garments/{garment}` | `admin.garments.update` (termasuk unggah/hapus foto) |
+| DELETE | `/penjual/garments/{garment}` | `admin.garments.destroy` (ikut menghapus foto tersimpan) |
 | GET | `/penjual/promos` | `admin.promos.index` |
 | PUT | `/penjual/promos/{promo}` | `admin.promos.update` |
 | GET | `/penjual/settings` | `admin.settings.index` |
@@ -208,6 +214,8 @@ Rate limit: 60 permintaan/menit untuk endpoint kutipan & promo, 15 permintaan/me
 | POST | `/penjual/kabar/bagian/{section}/item/{item}/urutkan` | `admin.flyer.items.move` |
 
 Gambar Kabar (`jpg/jpeg/png/webp`, maks. 4 MB) disimpan di disk `public` pada folder `flyer/hero`, `flyer/cards`, dan `flyer/items`; berkas lama otomatis dihapus saat diganti/dihapus. Form item (tambah/sunting) memiliki **isi cepat** dari katalog kain/busana aktif yang disiapkan `FlyerItemController@catalogOptions`. Menghapus bagian ikut menghapus item beserta gambarnya.
+
+Form kain & busana di Panel Penjual memakai satu formulir untuk tambah dan sunting: penjual cukup mengisi nama serta harga (field lain punya nilai bawaan yang masuk akal) dan dapat melengkapi jenis kain, motif prosedural, warna, ukuran, deskripsi, foto, status tampil, hingga penempatan drum lemari. Bila katalog kain atau busana masih kosong, halaman publik `/` menampilkan panel ramah **"Koleksi Wastra Segera Hadir"** (tanpa memajang alamat Panel Penjual) dan frontend tidak mengirim kutipan yang pasti gagal.
 
 Semua rute memakai controller class (tanpa closure) sehingga aman untuk `route:cache`. Semua alamat lain (termasuk alamat lama `/admin`) ditangani fallback `InternalStudioController` yang mengembalikan `404`.
 
@@ -297,9 +305,11 @@ resources/
     admin/                  login, dashboard, orders/*, fabrics/*, garments/*, promos/*, settings/*,
                             flyer/* (index, cards/form, sections/*, items/form)
 database/
-  migrations/               15 migrasi
-  seeders/                  CatalogSeeder, PromoAndSettingSeeder, AdminUserSeeder, FlyerSeeder
-tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest, KabarTest
+  migrations/               19 migrasi
+  seeders/                  CatalogSeeder (opsi struktural), DemoCatalogSeeder (khusus pengujian),
+                            PromoAndSettingSeeder, AdminUserSeeder, FlyerSeeder
+tests/Feature/              PricingApiTest, OrderCheckoutTest, AdminAccessTest, BuyerPanelTest, KabarTest,
+                            CatalogManagementTest
 ```
 
 ### Mesin State Frontend (`resources/js/core/store.js`)
@@ -329,6 +339,7 @@ Mencakup:
 - **`AdminAccessTest`** — tamu diarahkan ke login Panel Penjual, non-admin `403`, login/logout admin, seluruh halaman panel penjual, pembaruan status pesanan, pembaruan kain & busana (validasi, unggah/hapus foto), promo, pengaturan toko, header keamanan, serta memastikan alamat lama `/admin` dan panel internal pengembang tidak dapat ditemukan lewat rute publik.
 - **`BuyerPanelTest`** — tamu diarahkan ke login pembeli, pendaftaran akun baru (normalisasi nomor WhatsApp, hash kata sandi, validasi field & duplikat email/nomor), login/logout aman, kredensial admin ditolak di Panel Pembeli, pesanan yang dibuat saat masuk tertaut ke akun dan tampil di "Pesanan Anda" (pesanan tamu tidak ikut), pelacakan hanya untuk pesanan sendiri/pesanan tamu (pesanan akun lain dianggap tidak ditemukan), validasi form lacak, dan etalase publik menautkan ke halaman masuk pembeli tanpa memajang alamat Panel Penjual.
 - **`KabarTest`** — Halaman `/kabar` tampil dengan gambar kosong dan seluruh konten awal, tautan WhatsApp/Instagram/eksternal aman, unggah/ganti/hapus gambar hero & kartu, validasi unggahan, CRUD kartu/bagian/item beserta urutan (`move`), gambar item, hapus beruntun (cascade) item saat bagian dihapus, filter tab kategori, format harga, isi cepat katalog, konten nonaktif tersembunyi dari publik, serta otorisasi tamu (redirect login) dan non-admin (`403`).
+- **`CatalogManagementTest`** — seed bawaan kosong untuk kain & busana namun opsi struktural tersedia, halaman `/` menampilkan keadaan kosong ramah, halaman daftar/form tambah kain & busana, penambahan kain/busana dengan slug, SKU, label, dan ilustrasi otomatis, penanganan nama duplikat, validasi input tidak valid, hapus kain/busana beserta fotonya, serta alur penjual mengisi katalog lalu etalase dan kutipan atelier kembali berfungsi.
 
 ---
 

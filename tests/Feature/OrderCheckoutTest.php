@@ -9,6 +9,7 @@ use App\Models\Fabric;
 use App\Models\Order;
 use App\Models\PromoCode;
 use Carbon\Carbon;
+use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,6 +31,7 @@ class OrderCheckoutTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->seed(DemoCatalogSeeder::class);
         $this->travelTo(Carbon::create(2026, 12, 17, 10, 0, 0, 'Asia/Jakarta'));
     }
 

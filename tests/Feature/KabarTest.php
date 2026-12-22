@@ -10,6 +10,7 @@ use App\Models\FlyerItem;
 use App\Models\FlyerSection;
 use App\Models\StoreSetting;
 use App\Models\User;
+use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,7 @@ class KabarTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->seed(DemoCatalogSeeder::class);
     }
 
     private function admin(): User

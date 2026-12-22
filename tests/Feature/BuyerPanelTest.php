@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Buyer;
 use App\Models\Order;
 use Carbon\Carbon;
+use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -20,6 +21,7 @@ class BuyerPanelTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->seed(DemoCatalogSeeder::class);
         $this->travelTo(Carbon::create(2026, 12, 17, 10, 0, 0, 'Asia/Jakarta'));
     }
 

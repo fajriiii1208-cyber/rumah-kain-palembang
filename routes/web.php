@@ -59,12 +59,18 @@ Route::prefix('penjual')->name('admin.')->group(function () {
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
 
         Route::get('/fabrics', [AdminFabricController::class, 'index'])->name('fabrics.index');
+        Route::get('/fabrics/create', [AdminFabricController::class, 'create'])->name('fabrics.create');
+        Route::post('/fabrics', [AdminFabricController::class, 'store'])->name('fabrics.store');
         Route::get('/fabrics/{fabric}/edit', [AdminFabricController::class, 'edit'])->name('fabrics.edit');
         Route::put('/fabrics/{fabric}', [AdminFabricController::class, 'update'])->name('fabrics.update');
+        Route::delete('/fabrics/{fabric}', [AdminFabricController::class, 'destroy'])->name('fabrics.destroy');
 
         Route::get('/garments', [AdminGarmentController::class, 'index'])->name('garments.index');
+        Route::get('/garments/create', [AdminGarmentController::class, 'create'])->name('garments.create');
+        Route::post('/garments', [AdminGarmentController::class, 'store'])->name('garments.store');
         Route::get('/garments/{garment}/edit', [AdminGarmentController::class, 'edit'])->name('garments.edit');
         Route::put('/garments/{garment}', [AdminGarmentController::class, 'update'])->name('garments.update');
+        Route::delete('/garments/{garment}', [AdminGarmentController::class, 'destroy'])->name('garments.destroy');
 
         Route::get('/promos', [AdminPromoController::class, 'index'])->name('promos.index');
         Route::put('/promos/{promo}', [AdminPromoController::class, 'update'])->name('promos.update');

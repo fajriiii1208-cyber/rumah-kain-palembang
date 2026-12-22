@@ -4,6 +4,10 @@
 @section('eyebrow', 'Katalog Kain')
 
 @section('header-actions')
+    <a href="{{ route('admin.fabrics.create') }}" class="admin-btn admin-btn--gold">
+        <x-icon name="plus" size="15" />
+        Tambah Kain
+    </a>
     <a href="{{ route('admin.dashboard') }}" class="admin-btn admin-btn--ghost">
         <x-icon name="dashboard" size="15" />
         Dasbor
@@ -15,7 +19,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#5a0f24]/10 px-4 py-4 sm:px-5">
             <div>
                 <h2 class="text-lg font-black text-[#3b0816]" style="font-family: var(--font-display);">Daftar Kain Wastra</h2>
-                <p class="text-[11px] text-[#8b746b]">{{ $fabrics->count() }} kain terdaftar · harga, stok, status tampil, dan penempatan drum lemari dapat disunting.</p>
+                <p class="text-[11px] text-[#8b746b]">{{ $fabrics->count() }} kain terdaftar · tambahkan kain baru beserta harga, stok, foto, dan penempatan drum lemari.</p>
             </div>
         </div>
 
@@ -34,7 +38,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($fabrics as $fabric)
+                    @forelse ($fabrics as $fabric)
                         <tr>
                             <td>
                                 <div class="flex items-center gap-3">
@@ -76,13 +80,38 @@
                                 </div>
                             </td>
                             <td class="text-right">
-                                <a href="{{ route('admin.fabrics.edit', $fabric) }}" class="admin-btn admin-btn--ghost !min-h-[32px] !px-3 !py-1 !text-[11px]">
-                                    <x-icon name="save" size="13" />
-                                    Sunting
-                                </a>
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('admin.fabrics.edit', $fabric) }}" class="admin-btn admin-btn--ghost !min-h-[32px] !px-3 !py-1 !text-[11px]">
+                                        <x-icon name="save" size="13" />
+                                        Sunting
+                                    </a>
+                                    <form method="POST" action="{{ route('admin.fabrics.destroy', $fabric) }}" data-confirm="Hapus kain {{ $fabric->name }}? Tindakan ini tidak dapat dibatalkan.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="admin-mini-btn admin-mini-btn--danger" aria-label="Hapus {{ $fabric->name }}" title="Hapus kain">
+                                            <x-icon name="trash" size="13" />
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8">
+                                <div class="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                                    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#5a0f24]/8 text-[#5a0f24]">
+                                        <x-icon name="scissors" size="20" />
+                                    </span>
+                                    <p class="text-[13px] font-extrabold text-[#3b0816]">Belum ada kain wastra</p>
+                                    <p class="max-w-md text-[11.5px] leading-relaxed text-[#8b746b]">Tambahkan kain pertama Anda agar muncul di etalase publik, Meja Rancang, dan Lemari Hampers.</p>
+                                    <a href="{{ route('admin.fabrics.create') }}" class="admin-btn admin-btn--gold mt-2">
+                                        <x-icon name="plus" size="15" />
+                                        Tambah Kain Pertama
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

@@ -155,7 +155,7 @@ function sanitizeAtelier(raw, catalog) {
             return fallbackSlug;
         }
 
-        return firstItem?.slug || fallbackSlug || '';
+        return firstItem?.slug || '';
     };
 
     const atelier = {
@@ -279,6 +279,12 @@ export function registerRkStore(Alpine) {
         },
         get selectedFabric() {
             return this.catalog?.fabrics?.find((f) => f.slug === this.atelier.fabric_slug) || null;
+        },
+        get hasAtelierProducts() {
+            return Boolean(
+                (this.catalog?.garment_styles || []).length
+                && (this.catalog?.fabrics || []).length,
+            );
         },
         get selectedBaseColor() {
             return this.catalog?.base_colors?.find((c) => c.slug === this.atelier.base_color_slug) || null;
@@ -481,11 +487,11 @@ export function registerRkStore(Alpine) {
             p.set('mode', this.activeMode);
 
             if (this.activeMode === 'atelier') {
-                p.set('g', this.atelier.garment_style_slug);
-                p.set('f', this.atelier.fabric_slug);
-                p.set('c', this.atelier.base_color_slug);
-                p.set('p', this.atelier.panel_placement_slug);
-                p.set('pkg', this.atelier.order_package_slug);
+                if (this.atelier.garment_style_slug) p.set('g', this.atelier.garment_style_slug);
+                if (this.atelier.fabric_slug) p.set('f', this.atelier.fabric_slug);
+                if (this.atelier.base_color_slug) p.set('c', this.atelier.base_color_slug);
+                if (this.atelier.panel_placement_slug) p.set('p', this.atelier.panel_placement_slug);
+                if (this.atelier.order_package_slug) p.set('pkg', this.atelier.order_package_slug);
 
                 const addons = this.atelier.packaging_addon_slugs || [];
                 const def = [defaultPackagingSlug(this.catalog)];
@@ -690,6 +696,18 @@ export function registerRkStore(Alpine) {
             const m = mode === 'cabinet' ? 'cabinet' : 'atelier';
 
             if (!this.catalog) {
+                return;
+            }
+
+            if (m === 'atelier' && (!this.hasAtelierProducts || !this.selectedGarment || !this.selectedFabric)) {
+                quoteControllers.atelier?.abort();
+                quoteControllers.atelier = null;
+                this.quotes.atelier = null;
+                this.promoStatus.atelier = null;
+                if (this.activeMode === 'atelier') {
+                    this.ui.isQuoting = false;
+                    this.ui.quoteError = null;
+                }
                 return;
             }
 

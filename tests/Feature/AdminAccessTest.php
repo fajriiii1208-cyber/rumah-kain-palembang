@@ -12,6 +12,7 @@ use App\Models\PromoCode;
 use App\Models\StoreSetting;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +27,7 @@ class AdminAccessTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->seed(DemoCatalogSeeder::class);
         $this->travelTo(Carbon::create(2026, 12, 17, 10, 0, 0, 'Asia/Jakarta'));
     }
 
